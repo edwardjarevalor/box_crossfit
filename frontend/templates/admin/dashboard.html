@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="requiredView" data-view="admin" class="hidden"></div>
+<section class="hero-card">
+  <div>
+    <p class="eyebrow">Vista Administrador</p>
+    <h2>Panel operativo del box</h2>
+    <p>Centraliza módulos de usuarios, clases, membresías, pagos, WODs y configuración desde una misma vista.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn secondary" href="{{ url_for('frontend_admin_users_roles') }}">Usuarios y roles</a>
+    <a class="btn primary" href="{{ url_for('frontend_page') }}">Volver a inicio</a>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <article class="stat-card">
+    <span>Atletas</span>
+    <strong id="athleteCount">--</strong>
+  </article>
+  <article class="stat-card">
+    <span>Clases</span>
+    <strong id="classCount">--</strong>
+  </article>
+  <article class="stat-card">
+    <span>Membresías</span>
+    <strong id="membershipCount">--</strong>
+  </article>
+  <article class="stat-card">
+    <span>Pagos</span>
+    <strong id="paymentCount">--</strong>
+  </article>
+</section>
+
+<section class="content-grid">
+  <article class="panel-card" id="module-athlete-hub">
+    <h3>Gestión de atletas</h3>
+    <p class="muted-text">Registro, perfil, estatus, sangre, condiciones y evaluaciones médicas.</p>
+  </article>
+  <article class="panel-card" id="module-coach-center">
+    <h3>Gestión de coaches</h3>
+    <p class="muted-text">Registro, perfil y estatus de entrenadores.</p>
+  </article>
+  <article class="panel-card" id="module-class-scheduler">
+    <h3>Clases y horarios</h3>
+    <p class="muted-text">Horarios, capacidad, días de la semana, clases y su estatus.</p>
+  </article>
+  <article class="panel-card" id="module-booking">
+    <h3>Reservas y asistencia</h3>
+    <p class="muted-text">Reservaciones, cancelaciones, estatus de reserva y control de asistencia.</p>
+    <a class="btn secondary" href="{{ url_for('frontend_admin_reservations_attendance') }}">Abrir gestión</a>
+  </article>
+  <article class="panel-card" id="module-membership">
+    <h3>Membresías</h3>
+    <p class="muted-text">Tipos, estatus, renovaciones y vencimientos.</p>
+    <a class="btn secondary" href="{{ url_for('frontend_admin_memberships') }}">Abrir gestión</a>
+  </article>
+  <article class="panel-card" id="module-billing">
+    <h3>Pagos y facturación</h3>
+    <p class="muted-text">Pagos, métodos de pago, facturas y estatus de facturas.</p>
+    <a class="btn secondary" href="{{ url_for('frontend_admin_payments_invoices') }}">Abrir gestión</a>
+  </article>
+  <article class="panel-card" id="module-training">
+    <h3>Entrenamiento y programación</h3>
+    <p class="muted-text">Ejercicios, categorías, patrones, WODs, warmups, strengths, skills y planning control.</p>
+    <a class="btn secondary" href="{{ url_for('frontend_admin_training_wods') }}">Abrir WODs</a>
+  </article>
+  <article class="panel-card" id="module-class-sessions">
+    <h3>Sesión de clase</h3>
+    <p class="muted-text">Arma la sesión completa (Warm-Up, Skill/Strength, WOD, Complementario y Cool Down) de cada clase programada.</p>
+    <a class="btn secondary" href="{{ url_for('frontend_admin_class_sessions') }}">Abrir sesiones</a>
+  </article>
+  <article class="panel-card" id="module-performance">
+    <h3>Progreso del atleta</h3>
+    <p class="muted-text">Medidas corporales, PRs e historial de progreso.</p>
+  </article>
+  <article class="panel-card" id="module-notifications">
+    <h3>Notificaciones</h3>
+    <p class="muted-text">Configuración, historial y scheduler de notificaciones automáticas.</p>
+  </article>
+  <article class="panel-card" id="module-discounts">
+    <h3>Descuentos</h3>
+    <p class="muted-text">Reglas de aplicación, vigencia y descuentos aplicados a pagos.</p>
+  </article>
+  <article class="panel-card" id="module-audit">
+    <h3>Auditoría</h3>
+    <p class="muted-text">Registro de cambios y trazabilidad completa del sistema.</p>
+  </article>
+  <article class="panel-card" id="module-settings">
+    <h3>Configuración</h3>
+    <p class="muted-text">Catálogos del sistema, frecuencias de notificación y estado del box.</p>
+  </article>
+</section>
+{% endblock %}

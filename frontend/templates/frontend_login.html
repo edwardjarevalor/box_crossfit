@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Box Crossfit - Plataforma</title>
+    <link rel="stylesheet" href="/static/css/main.css" />
+  </head>
+  <body class="login-gated">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <div class="brand-mark">BX</div>
+          <div>
+            <h1>Box Crossfit</h1>
+            <p>Plataforma operativa</p>
+          </div>
+        </div>
+
+        <nav class="nav-links">
+          <a href="/frontend">Inicio</a>
+          <a href="/frontend/admin">Administrador</a>
+          <a href="/frontend/coach">Coach</a>
+          <a href="/frontend/athlete">Atleta</a>
+        </nav>
+
+        <div class="sidebar-foot">
+          <p>Modulos conectados:</p>
+          <ul>
+            <li>Usuarios y roles</li>
+            <li>Clases y reservas</li>
+            <li>Membresías y pagos</li>
+            <li>Entrenamiento y notificaciones</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <section class="hero-card">
+          <div>
+            <p class="eyebrow">Vista multirrol</p>
+            <h2>Acceso seguro por rol</h2>
+            <p>Ingresa con usuario y contraseña. El sistema te redirige automaticamente a la vista permitida: administrador, coach o atleta.</p>
+          </div>
+          <a class="btn primary" href="#loginForm">Iniciar sesion</a>
+        </section>
+
+        <section class="role-grid">
+          <div class="role-card">
+            <h3>Administrador</h3>
+            <p>Gestion completa de usuarios, clases, membresias, pagos, entrenamientos y configuracion.</p>
+          </div>
+          <div class="role-card">
+            <h3>Coach</h3>
+            <p>Seguimiento de clases, asistencia y herramientas de entrenamiento para la sesion.</p>
+          </div>
+          <div class="role-card">
+            <h3>Atleta</h3>
+            <p>Reservas, membresía, pagos, progreso personal y notificaciones relevantes.</p>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <h3>Acceso protegido</h3>
+          <p>Debes autenticarte para continuar. La vista se habilita segun tu rol.</p>
+        </section>
+      </main>
+    </div>
+
+    <div class="login-gate-modal" role="dialog" aria-modal="true" aria-labelledby="loginGateTitle">
+      <div class="login-gate-card">
+        <p class="eyebrow">Ingreso obligatorio</p>
+        <h2 id="loginGateTitle">Ingresa usuario y contrasena</h2>
+        <p class="muted-text">Antes de todo, valida tus credenciales para acceder a tu panel.</p>
+
+        <form id="loginForm" class="login-form">
+          <label for="username">Usuario</label>
+          <input id="username" name="username" required autocomplete="username" autofocus />
+          <label for="password">Contrasena</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password" />
+          <button type="submit">Validar acceso</button>
+        </form>
+
+        <div id="message" class="message"></div>
+      </div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+  </body>
+</html>

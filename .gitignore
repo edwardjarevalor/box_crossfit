@@ -1,0 +1,31 @@
+# Python cache and virtual env
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Local env and secrets
+.env
+.env.*
+!.env.example
+
+# Local databases and instance data
+instance/*.db
+instance/*.sqlite
+instance/*.sqlite3
+instance/*.log
+
+# Archivos subidos por usuarios (fotos, etc.)
+frontend/static/uploads/
+
+# Test and tooling cache
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# IDE/system files
+.vscode/*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="requiredView" data-view="admin" class="hidden"></div>
+<section class="hero-card">
+  <div>
+    <p class="eyebrow">Gestión administrativa</p>
+    <h2>Usuarios y roles</h2>
+    <p>Administra roles, usuarios y asignaciones desde una sola pantalla operativa.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn secondary" href="{{ url_for('frontend_admin') }}">Volver al panel admin</a>
+    <a class="btn primary" href="{{ url_for('frontend_page') }}">Inicio</a>
+  </div>
+</section>
+
+<section class="panel-card">
+  <h3>Estado de sesión</h3>
+  <p id="adminAuthInfo" class="muted-text">Verificando token...</p>
+  <p id="adminFeedback" class="message"></p>
+</section>
+
+<section class="content-grid users-roles-grid">
+  <article class="panel-card">
+    <h3>Crear usuario</h3>
+    <form id="createUserForm" class="admin-form">
+      <label for="userUsername">Username</label>
+      <input id="userUsername" name="username" required maxlength="100" placeholder="usuario_nuevo" />
+
+      <label for="userEmail">Email</label>
+      <input id="userEmail" name="email" type="email" required maxlength="120" placeholder="correo@dominio.com" />
+
+      <label for="userPassword">Password</label>
+      <input id="userPassword" name="password" type="password" required maxlength="200" placeholder="Password" />
+
+      <label for="userPasswordConfirm">Confirmar password</label>
+      <input id="userPasswordConfirm" name="password_confirm" type="password" required maxlength="200" placeholder="Repite el password" />
+
+      <label for="userRole">Rol</label>
+      <select id="userRole" name="id_role" required></select>
+
+      <button type="submit" class="btn primary">Crear usuario</button>
+    </form>
+
+    <div class="table-tools">
+      <input id="usersSearch" placeholder="Buscar usuario por username o email" />
+      <select id="usersPageSize" aria-label="Tamano de pagina usuarios">
+        <option value="5">5 por pagina</option>
+        <option value="10" selected>10 por pagina</option>
+        <option value="20">20 por pagina</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table class="admin-table" id="usersTable">
+        <thead>
+          <tr>
+            <th><button type="button" class="sort-btn" data-sort-table="users" data-sort-field="id_user">ID</button></th>
+            <th><button type="button" class="sort-btn" data-sort-table="users" data-sort-field="username">Username</button></th>
+            <th><button type="button" class="sort-btn" data-sort-table="users" data-sort-field="email">Email</button></th>
+            <th><button type="button" class="sort-btn" data-sort-table="users" data-sort-field="id_role">Rol</button></th>
+            <th><button type="button" class="sort-btn" data-sort-table="users" data-sort-field="id_box">Box</button></th>
+            <th>Estatus</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pagination-bar">
+      <button id="usersPrevPage" class="table-btn" type="button">Anterior</button>
+      <span id="usersPageInfo" class="muted-text">Pagina 1</span>
+      <button id="usersNextPage" class="table-btn" type="button">Siguiente</button>
+    </div>
+
+    <section id="editUserSection" class="edit-panel hidden">
+      <h3>Editar usuario</h3>
+      <form id="editUserForm" class="admin-form">
+        <input id="editUserId" type="hidden" />
+
+        <label for="editUsername">Username</label>
+        <input id="editUsername" required maxlength="100" />
+
+        <label for="editEmail">Email</label>
+        <input id="editEmail" type="email" required maxlength="120" />
+
+        <label for="editPassword">Password (opcional)</label>
+        <input id="editPassword" type="password" maxlength="200" placeholder="Dejar vacio para no cambiar" />
+
+        <label for="editPasswordConfirm">Confirmar password</label>
+        <input id="editPasswordConfirm" type="password" maxlength="200" placeholder="Repite el password nuevo" />
+
+        <label for="editUserRole">Rol</label>
+        <select id="editUserRole" required></select>
+
+        <div class="hero-actions">
+          <button type="submit" class="btn primary">Guardar cambios</button>
+          <button id="cancelEditUser" type="button" class="btn secondary">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </article>
+</section>
+
+<div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+  <div class="modal-card">
+    <h3 id="confirmModalTitle">Confirmar acción</h3>
+    <p id="confirmModalText" class="muted-text">¿Deseas continuar?</p>
+    <div class="hero-actions">
+      <button id="confirmCancel" type="button" class="btn secondary">Cancelar</button>
+      <button id="confirmAccept" type="button" class="btn primary">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/admin_users_roles.js') }}"></script>
+{% endblock %}

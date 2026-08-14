@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="requiredView" data-view="admin" class="hidden"></div>
+<section class="hero-card">
+  <div>
+    <p class="eyebrow">Gestión administrativa</p>
+    <h2>Clases y horarios</h2>
+    <p>Configura las clases del box, el coach responsable y su calendario semanal.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn secondary" href="{{ url_for('frontend_admin') }}">Volver al panel admin</a>
+    <a class="btn primary" href="{{ url_for('frontend_page') }}">Inicio</a>
+  </div>
+</section>
+
+<section class="panel-card">
+  <h3>Estado de sesión</h3>
+  <p id="classesAuthInfo" class="muted-text">Verificando token...</p>
+  <p id="classesFeedback" class="message"></p>
+</section>
+
+<section class="content-grid users-roles-grid">
+  <article class="panel-card">
+    <h3>Registrar clase</h3>
+    <form id="createClassForm" class="admin-form">
+      <label for="className">Nombre</label>
+      <input id="className" required maxlength="100" placeholder="CrossFit mañanas" />
+      <label for="classCapacity">Capacidad</label>
+      <input id="classCapacity" type="number" required min="1" step="1" placeholder="20" />
+      <button type="submit" class="btn primary">Registrar clase</button>
+    </form>
+  </article>
+
+  <article class="panel-card">
+    <h3>Clases registradas</h3>
+    <div class="table-tools"><input id="classesSearch" placeholder="Buscar clase" /></div>
+    <div class="table-wrap">
+      <table class="admin-table" id="classesTable">
+        <thead><tr><th>ID</th><th>Clase</th><th>Capacidad</th><th>Acciones</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <section id="editClassSection" class="edit-panel hidden">
+      <h3>Editar clase</h3>
+      <form id="editClassForm" class="admin-form">
+        <input id="editClassId" type="hidden" />
+        <label for="editClassName">Nombre</label><input id="editClassName" required maxlength="100" />
+        <label for="editClassCapacity">Capacidad</label><input id="editClassCapacity" type="number" required min="1" step="1" />
+        <div class="hero-actions"><button type="submit" class="btn primary">Guardar cambios</button><button id="cancelEditClass" type="button" class="btn secondary">Cancelar</button></div>
+      </form>
+    </section>
+  </article>
+</section>
+
+<section class="content-grid users-roles-grid">
+  <article class="panel-card">
+    <h3>Asignar horario</h3>
+    <form id="createScheduleForm" class="admin-form">
+      <label for="scheduleClass">Clase</label><select id="scheduleClass" required></select>
+      <label for="scheduleCoach">Coach responsable</label><select id="scheduleCoach" required></select>
+      <label for="scheduleWeekday">Día</label><select id="scheduleWeekday" required></select>
+      <label for="scheduleStatus">Estatus</label><select id="scheduleStatus" required></select>
+      <label for="scheduleStartTime">Hora de inicio</label>
+      <select id="scheduleStartTime" required>
+        <option value="" disabled selected>Seleccione una hora</option>
+        <option value="06:00">6:00 AM</option><option value="07:00">7:00 AM</option><option value="08:00">8:00 AM</option><option value="09:00">9:00 AM</option><option value="10:00">10:00 AM</option><option value="11:00">11:00 AM</option><option value="12:00">12:00 M</option><option value="13:00">1:00 PM</option><option value="14:00">2:00 PM</option><option value="15:00">3:00 PM</option><option value="16:00">4:00 PM</option><option value="17:00">5:00 PM</option><option value="18:00">6:00 PM</option><option value="19:00">7:00 PM</option><option value="20:00">8:00 PM</option>
+      </select>
+      <label for="scheduleEndTime">Hora de finalización</label>
+      <select id="scheduleEndTime" required>
+        <option value="" disabled selected>Seleccione una hora</option>
+        <option value="07:00">7:00 AM</option><option value="08:00">8:00 AM</option><option value="09:00">9:00 AM</option><option value="10:00">10:00 AM</option><option value="11:00">11:00 AM</option><option value="12:00">12:00 M</option><option value="13:00">1:00 PM</option><option value="14:00">2:00 PM</option><option value="15:00">3:00 PM</option><option value="16:00">4:00 PM</option><option value="17:00">5:00 PM</option><option value="18:00">6:00 PM</option><option value="19:00">7:00 PM</option><option value="20:00">8:00 PM</option><option value="21:00">9:00 PM</option>
+      </select>
+      <button type="submit" class="btn primary">Asignar horario</button>
+    </form>
+  </article>
+
+  <article class="panel-card">
+    <h3>Horarios semanales</h3>
+    <div class="table-wrap">
+      <table class="admin-table" id="schedulesTable">
+        <thead><tr><th>ID</th><th>Clase</th><th>Coach</th><th>Día</th><th>Horario</th><th>Estatus</th><th>Acciones</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <section id="editScheduleSection" class="edit-panel hidden">
+      <h3>Editar horario</h3>
+      <form id="editScheduleForm" class="admin-form">
+        <input id="editScheduleId" type="hidden" />
+        <label for="editScheduleClass">Clase</label><select id="editScheduleClass" required></select>
+        <label for="editScheduleCoach">Coach responsable</label><select id="editScheduleCoach" required></select>
+        <label for="editScheduleWeekday">Día</label><select id="editScheduleWeekday" required></select>
+        <label for="editScheduleStatus">Estatus</label><select id="editScheduleStatus" required></select>
+        <label for="editScheduleStartTime">Hora de inicio</label>
+        <select id="editScheduleStartTime" required>
+          <option value="" disabled selected>Seleccione una hora</option>
+          <option value="06:00">6:00 AM</option><option value="07:00">7:00 AM</option><option value="08:00">8:00 AM</option><option value="09:00">9:00 AM</option><option value="10:00">10:00 AM</option><option value="11:00">11:00 AM</option><option value="12:00">12:00 M</option><option value="13:00">1:00 PM</option><option value="14:00">2:00 PM</option><option value="15:00">3:00 PM</option><option value="16:00">4:00 PM</option><option value="17:00">5:00 PM</option><option value="18:00">6:00 PM</option><option value="19:00">7:00 PM</option><option value="20:00">8:00 PM</option>
+        </select>
+        <label for="editScheduleEndTime">Hora de finalización</label>
+        <select id="editScheduleEndTime" required>
+          <option value="" disabled selected>Seleccione una hora</option>
+          <option value="07:00">7:00 AM</option><option value="08:00">8:00 AM</option><option value="09:00">9:00 AM</option><option value="10:00">10:00 AM</option><option value="11:00">11:00 AM</option><option value="12:00">12:00 M</option><option value="13:00">1:00 PM</option><option value="14:00">2:00 PM</option><option value="15:00">3:00 PM</option><option value="16:00">4:00 PM</option><option value="17:00">5:00 PM</option><option value="18:00">6:00 PM</option><option value="19:00">7:00 PM</option><option value="20:00">8:00 PM</option><option value="21:00">9:00 PM</option>
+        </select>
+        <div class="hero-actions"><button type="submit" class="btn primary">Guardar cambios</button><button id="cancelEditSchedule" type="button" class="btn secondary">Cancelar</button></div>
+      </form>
+    </section>
+  </article>
+</section>
+
+<script src="{{ url_for('static', filename='js/admin_classes_schedules.js') }}"></script>
+{% endblock %}

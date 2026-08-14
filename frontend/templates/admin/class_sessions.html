@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="requiredView" data-view="admin" class="hidden"></div>
+<section class="hero-card"><div><p class="eyebrow">Entrenamiento</p><h2>Sesión de clase</h2><p>Arma la sesión completa de una clase programada: Warm-Up, Skill/Strength, WOD, Complementario y Cool Down, con reps, rounds, tiempo y peso por ejercicio. Cada bloque permite agregar todos los ejercicios necesarios.</p></div><div class="hero-actions"><a class="btn secondary" href="{{ url_for('frontend_admin_training_wods') }}">Entrenamiento y WODs</a><a class="btn primary" href="{{ url_for('frontend_admin') }}">Volver al panel admin</a></div></section>
+<section class="panel-card"><p id="sessionAuthInfo" class="muted-text">Verificando token...</p><p id="sessionFeedback" class="message"></p></section>
+
+<section class="panel-card">
+  <h3>1. Horario y fecha de la sesión</h3>
+  <form id="scheduleSelectForm" class="admin-form">
+    <label for="sessionSchedule">Horario (clase, día y coach)</label>
+    <select id="sessionSchedule" required></select>
+    <label for="sessionDate">Fecha</label>
+    <input id="sessionDate" type="date" required />
+    <button id="loadSessionBtn" type="submit" class="btn primary">Cargar / crear sesión</button>
+  </form>
+  <p class="muted-text" id="sessionStatusInfo"></p>
+</section>
+
+<section class="content-grid users-roles-grid">
+  <article class="panel-card" data-block="warmup">
+    <h3>2. Warm-Up</h3>
+    <label for="blockSelect_warmup">Bloque de warmup</label>
+    <select id="blockSelect_warmup"><option value="">Ninguno</option></select>
+    <div class="admin-form">
+      <label for="blockNewName_warmup">Nuevo bloque</label>
+      <input id="blockNewName_warmup" maxlength="100" placeholder="Nombre del nuevo warmup" />
+      <button type="button" class="btn secondary" data-create-block="warmup">Crear bloque</button>
+    </div>
+    <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_warmup"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+    <form class="admin-form" data-exercise-form="warmup">
+      <label>Ejercicio</label>
+      <select data-exercise-select="warmup" required></select>
+      <label>Reps</label><input type="number" min="0" data-field="reps" />
+      <label>Rounds</label><input type="number" min="0" data-field="rounds" />
+      <label>Tiempo</label><input type="text" maxlength="20" placeholder="ej: 30s" data-field="time" />
+      <label>Peso</label><input type="text" maxlength="20" placeholder="ej: 20kg" data-field="weight" />
+      <button type="submit" class="btn primary">Agregar ejercicio</button>
+    </form>
+  </article>
+
+  <article class="panel-card" data-block="strength">
+    <h3>3. Strength (Fuerza)</h3>
+    <label for="blockSelect_strength">Bloque de fuerza</label>
+    <select id="blockSelect_strength"><option value="">Ninguno</option></select>
+    <div class="admin-form">
+      <label for="blockNewName_strength">Nuevo bloque</label>
+      <input id="blockNewName_strength" maxlength="100" placeholder="Nombre del nuevo bloque de fuerza" />
+      <button type="button" class="btn secondary" data-create-block="strength">Crear bloque</button>
+    </div>
+    <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_strength"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+    <form class="admin-form" data-exercise-form="strength">
+      <label>Ejercicio</label>
+      <select data-exercise-select="strength" required></select>
+      <label>Reps</label><input type="number" min="0" data-field="reps" />
+      <label>Rounds</label><input type="number" min="0" data-field="rounds" />
+      <label>Tiempo</label><input type="text" maxlength="20" placeholder="ej: 30s" data-field="time" />
+      <label>Peso</label><input type="text" maxlength="20" placeholder="ej: 60kg" data-field="weight" />
+      <button type="submit" class="btn primary">Agregar ejercicio</button>
+    </form>
+  </article>
+
+  <article class="panel-card" data-block="skill">
+    <h3>4. Skill (Habilidad)</h3>
+    <label for="blockSelect_skill">Bloque de habilidad</label>
+    <select id="blockSelect_skill"><option value="">Ninguno</option></select>
+    <div class="admin-form">
+      <label for="blockNewName_skill">Nuevo bloque</label>
+      <input id="blockNewName_skill" maxlength="100" placeholder="Nombre del nuevo bloque de habilidad" />
+      <button type="button" class="btn secondary" data-create-block="skill">Crear bloque</button>
+    </div>
+    <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_skill"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+    <form class="admin-form" data-exercise-form="skill">
+      <label>Ejercicio</label>
+      <select data-exercise-select="skill" required></select>
+      <label>Reps</label><input type="number" min="0" data-field="reps" />
+      <label>Rounds</label><input type="number" min="0" data-field="rounds" />
+      <label>Tiempo</label><input type="text" maxlength="20" placeholder="ej: 30s" data-field="time" />
+      <label>Peso</label><input type="text" maxlength="20" placeholder="ej: PVC" data-field="weight" />
+      <button type="submit" class="btn primary">Agregar ejercicio</button>
+    </form>
+  </article>
+
+  <article class="panel-card" data-block="wod">
+    <h3>5. WOD</h3>
+    <label for="blockSelect_wod">WOD</label>
+    <select id="blockSelect_wod"><option value="">Ninguno</option></select>
+    <p class="muted-text">Los WODs y sus tipos se crean en <a href="{{ url_for('frontend_admin_training_wods') }}">Entrenamiento y WODs</a>.</p>
+    <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_wod"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+    <form class="admin-form" data-exercise-form="wod">
+      <label>Ejercicio</label>
+      <select data-exercise-select="wod" required></select>
+      <label>Reps</label><input type="number" min="0" data-field="reps" />
+      <label>Rounds</label><input type="number" min="0" data-field="rounds" />
+      <label>Tiempo</label><input type="text" maxlength="20" placeholder="ej: 20 min" data-field="time" />
+      <label>Peso</label><input type="text" maxlength="20" placeholder="ej: 40kg" data-field="weight" />
+      <button type="submit" class="btn primary">Agregar ejercicio</button>
+    </form>
+  </article>
+
+  <article class="panel-card" data-block="complementary">
+    <h3>6. Complementario</h3>
+    <label for="blockSelect_complementary">Bloque complementario</label>
+    <select id="blockSelect_complementary"><option value="">Ninguno</option></select>
+    <div class="admin-form">
+      <label for="blockNewName_complementary">Nuevo bloque</label>
+      <input id="blockNewName_complementary" maxlength="100" placeholder="Nombre del nuevo bloque complementario" />
+      <button type="button" class="btn secondary" data-create-block="complementary">Crear bloque</button>
+    </div>
+    <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_complementary"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+    <form class="admin-form" data-exercise-form="complementary">
+      <label>Ejercicio</label>
+      <select data-exercise-select="complementary" required></select>
+      <label>Reps</label><input type="number" min="0" data-field="reps" />
+      <label>Rounds</label><input type="number" min="0" data-field="rounds" />
+      <label>Tiempo</label><input type="text" maxlength="20" placeholder="ej: 45s" data-field="time" />
+      <label>Peso</label><input type="text" maxlength="20" placeholder="ej: 10kg" data-field="weight" />
+      <button type="submit" class="btn primary">Agregar ejercicio</button>
+    </form>
+  </article>
+
+  <article class="panel-card" data-block="cooldown">
+    <h3>7. Cool Down (Vuelta a la calma)</h3>
+    <label for="blockSelect_cooldown">Bloque de cooldown</label>
+    <select id="blockSelect_cooldown"><option value="">Ninguno</option></select>
+    <div class="admin-form">
+      <label for="blockNewName_cooldown">Nuevo bloque</label>
+      <input id="blockNewName_cooldown" maxlength="100" placeholder="Nombre del nuevo cooldown" />
+      <button type="button" class="btn secondary" data-create-block="cooldown">Crear bloque</button>
+    </div>
+    <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_cooldown"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+    <form class="admin-form" data-exercise-form="cooldown">
+      <label>Ejercicio</label>
+      <select data-exercise-select="cooldown" required></select>
+      <label>Reps</label><input type="number" min="0" data-field="reps" />
+      <label>Rounds</label><input type="number" min="0" data-field="rounds" />
+      <label>Tiempo</label><input type="text" maxlength="20" placeholder="ej: 2 min" data-field="time" />
+      <label>Peso</label><input type="text" maxlength="20" placeholder="opcional" data-field="weight" />
+      <button type="submit" class="btn primary">Agregar ejercicio</button>
+    </form>
+  </article>
+</section>
+
+<section class="panel-card">
+  <h3>8. Guardar sesión de clase</h3>
+  <p class="muted-text">La sesión se asocia al horario (clase + coach) seleccionado y puede incluir todos los ejercicios necesarios por bloque. Los bloques elegidos deben tener ejercicios cargados previamente.</p>
+  <form id="classSessionForm" class="admin-form">
+    <label for="sessionNotes">Notas</label>
+    <input id="sessionNotes" maxlength="255" placeholder="Notas opcionales de la sesión" />
+    <button id="saveSessionBtn" type="submit" class="btn primary">Guardar sesión</button>
+    <button id="deleteSessionBtn" type="button" class="btn secondary hidden">Eliminar sesión</button>
+  </form>
+</section>
+
+<section class="panel-card">
+  <h3>Sesiones creadas</h3>
+  <div class="table-wrap"><table class="admin-table" id="classSessionsTable"><thead><tr><th>Fecha</th><th>Clase y horario</th><th>Warm-Up</th><th>Strength</th><th>Skill</th><th>WOD</th><th>Complementario</th><th>Cool Down</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<script src="{{ url_for('static', filename='js/admin_class_sessions.js') }}"></script>
+{% endblock %}

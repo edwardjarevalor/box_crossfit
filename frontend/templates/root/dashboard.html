@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="requiredView" data-view="root" class="hidden"></div>
+<section class="hero-card">
+  <div>
+    <p class="eyebrow">Panel de plataforma</p>
+    <h2>Boxes y administradores</h2>
+    <p>Crea nuevos boxes y da de alta al usuario administrador responsable de cada uno.</p>
+  </div>
+</section>
+
+<section class="panel-card">
+  <h3>Estado de sesión</h3>
+  <p id="rootAuthInfo" class="muted-text">Verificando token...</p>
+  <p id="rootFeedback" class="message"></p>
+</section>
+
+<section class="content-grid users-roles-grid">
+  <article class="panel-card">
+    <h3>Crear box</h3>
+    <form id="createBoxForm" class="admin-form">
+      <label for="boxName">Nombre del box</label>
+      <input id="boxName" name="name" required maxlength="100" placeholder="Ej. Box Norte" />
+
+      <label for="boxStatus">Estado</label>
+      <select id="boxStatus" name="id_status" required></select>
+
+      <button type="submit" class="btn primary">Crear box</button>
+    </form>
+
+    <div class="table-wrap">
+      <table class="admin-table" id="boxesTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="panel-card">
+    <h3>Crear administrador de box</h3>
+    <form id="createAdminForm" class="admin-form">
+      <label for="adminUsername">Username</label>
+      <input id="adminUsername" name="username" required maxlength="100" placeholder="admin_boxnorte" />
+
+      <label for="adminEmail">Email</label>
+      <input id="adminEmail" name="email" type="email" required maxlength="120" placeholder="correo@dominio.com" />
+
+      <label for="adminPassword">Password</label>
+      <input id="adminPassword" name="password" type="password" required maxlength="200" placeholder="Password" />
+
+      <label for="adminPasswordConfirm">Confirmar password</label>
+      <input id="adminPasswordConfirm" name="password_confirm" type="password" required maxlength="200" placeholder="Repite el password" />
+
+      <label for="adminBox">Box asignado</label>
+      <select id="adminBox" name="id_box" required></select>
+
+      <button type="submit" class="btn primary">Crear administrador</button>
+    </form>
+
+    <div class="table-wrap">
+      <table class="admin-table" id="adminsTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Box</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+  <div class="modal-card">
+    <h3 id="confirmModalTitle">Confirmar acción</h3>
+    <p id="confirmModalText" class="muted-text">¿Deseas continuar?</p>
+    <div class="hero-actions">
+      <button id="confirmCancel" type="button" class="btn secondary">Cancelar</button>
+      <button id="confirmAccept" type="button" class="btn primary">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="editAdminModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editAdminModalTitle">
+  <div class="modal-card">
+    <h3 id="editAdminModalTitle">Editar administrador</h3>
+    <p id="editAdminModalMessage" class="message"></p>
+    <form id="editAdminForm" class="admin-form">
+      <input type="hidden" id="editAdminId" />
+
+      <label for="editAdminUsername">Username</label>
+      <input id="editAdminUsername" required maxlength="100" />
+
+      <label for="editAdminEmail">Email</label>
+      <input id="editAdminEmail" type="email" required maxlength="120" />
+
+      <label for="editAdminPassword">Nuevo password (opcional)</label>
+      <input id="editAdminPassword" type="password" maxlength="200" placeholder="Dejar vacío para no cambiar" />
+
+      <label for="editAdminPasswordConfirm">Confirmar nuevo password</label>
+      <input id="editAdminPasswordConfirm" type="password" maxlength="200" placeholder="Repetir el nuevo password" />
+
+      <label for="editAdminBox">Box asignado</label>
+      <select id="editAdminBox" required></select>
+
+      <div class="hero-actions">
+        <button id="cancelEditAdmin" type="button" class="btn secondary">Cancelar</button>
+        <button type="submit" class="btn primary">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/root_dashboard.js') }}"></script>
+{% endblock %}

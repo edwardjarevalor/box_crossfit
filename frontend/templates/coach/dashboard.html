@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="requiredView" data-view="coach" class="hidden"></div>
+<section class="hero-card">
+  <div>
+    <p class="eyebrow">Vista Coach</p>
+    <h2>Panel de clases y entrenamiento</h2>
+    <p>Consulta clases asignadas, registra asistencia y gestiona herramientas de entrenamiento para la sesión.</p>
+  </div>
+  <a class="btn secondary" href="{{ url_for('frontend_page') }}">Volver</a>
+</section>
+
+<section class="content-grid">
+  <article class="panel-card" id="module-my-classes">
+    <h3>Mis clases</h3>
+    <p class="muted-text">Clases del día y de la semana, capacidad, atletas inscritos y estado de la clase.</p>
+  </article>
+  <article class="panel-card" id="module-class-tools">
+    <h3>Herramientas de clase</h3>
+    <p class="muted-text">Warmups, strengths, skills, complementary, WOD asignado y sus ejercicios.</p>
+  </article>
+  <article class="panel-card" id="module-athlete-insights">
+    <h3>Atletas de la clase</h3>
+    <p class="muted-text">Perfil básico, condiciones médicas, restricciones, PRs, medidas y progreso (solo lectura).</p>
+  </article>
+  <article class="panel-card" id="module-attendance">
+    <h3>Control de asistencia</h3>
+    <p class="muted-text">Registrar asistencia, marcar ausencias e historial por clase y por atleta.</p>
+  </article>
+  <article class="panel-card" id="module-training-library">
+    <h3>Biblioteca de entrenamiento</h3>
+    <p class="muted-text">Ejercicios, categorías, patrones de movimiento, niveles de progresión y tipos de WOD.</p>
+  </article>
+  <article class="panel-card" id="module-notifications">
+    <h3>Notificaciones</h3>
+    <p class="muted-text">Clase asignada, cambios de horario, cancelaciones y alertas de atletas (solo lectura).</p>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="requiredView" data-view="admin" class="hidden"></div>
+<section class="hero-card">
+  <div>
+    <p class="eyebrow">Gestión administrativa</p>
+    <h2>Gestión de atletas</h2>
+    <p>Registro, perfil, estatus, sangre, condiciones y evaluaciones médicas.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn secondary" href="{{ url_for('frontend_admin') }}">Volver al panel admin</a>
+    <a class="btn primary" href="{{ url_for('frontend_page') }}">Inicio</a>
+  </div>
+</section>
+
+<section class="panel-card">
+  <h3>Estado de sesión</h3>
+  <p id="adminAuthInfo" class="muted-text">Verificando token...</p>
+  <p id="adminFeedback" class="message"></p>
+</section>
+
+<section class="content-grid users-roles-grid">
+  <article class="panel-card">
+    <h3>Registrar atleta</h3>
+    <form id="createAthleteForm" class="admin-form">
+      <label for="athleteFirstName">Nombre</label>
+      <input id="athleteFirstName" required maxlength="100" placeholder="Nombre" />
+
+      <label for="athleteLastName">Apellido</label>
+      <input id="athleteLastName" required maxlength="100" placeholder="Apellido" />
+
+      <label for="athleteCedula">Cédula</label>
+      <input id="athleteCedula" required maxlength="30" placeholder="Cédula" />
+
+      <label for="athleteMembershipType">Membresía</label>
+      <select id="athleteMembershipType" required></select>
+
+      <label for="athleteMembershipStart">Inicio de membresía</label>
+      <input id="athleteMembershipStart" type="date" required />
+
+      <label for="athleteMembershipEnd">Fecha de corte de membresía</label>
+      <input id="athleteMembershipEnd" type="date" required />
+
+      <label for="athleteEmail">Email</label>
+      <input id="athleteEmail" type="email" required maxlength="120" placeholder="correo@dominio.com" />
+
+      <label for="athletePhone">Teléfono</label>
+      <input id="athletePhone" maxlength="30" placeholder="Teléfono" />
+
+      <label for="athletePhoto">Foto</label>
+      <input id="athletePhoto" type="file" accept="image/png,image/jpeg,image/gif,image/webp" />
+
+      <label for="athleteBirthdate">Fecha de nacimiento</label>
+      <input id="athleteBirthdate" type="date" />
+
+      <label for="athleteHeight">Estatura (cm)</label>
+      <input id="athleteHeight" type="number" step="0.1" min="0" placeholder="170" />
+
+      <label for="athleteWeight">Peso (kg)</label>
+      <input id="athleteWeight" type="number" step="0.1" min="0" placeholder="70" />
+
+      <label for="athleteStatus">Estatus</label>
+      <select id="athleteStatus" required></select>
+      <small>Activo, Suspendido e Inactivo se recalculan automaticamente segun la solvencia de la membresia (facturas y pagos). Cortesía es un estatus manual que no se recalcula solo.</small>
+
+      <label for="athleteBlood">Tipo de sangre</label>
+      <select id="athleteBlood"></select>
+
+      <button type="submit" class="btn primary">Registrar atleta</button>
+    </form>
+
+    <div class="table-tools">
+      <input id="athletesSearch" placeholder="Buscar atleta por nombre o email" />
+      <select id="athletesPageSize" aria-label="Tamano de pagina atletas">
+        <option value="5">5 por pagina</option>
+        <option value="10" selected>10 por pagina</option>
+        <option value="20">20 por pagina</option>
+      </select>
+      <button type="button" id="recalculateStatusBtn" class="btn secondary">Recalcular estatus</button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="admin-table" id="athletesTable">
+        <thead>
+          <tr>
+            <th><button type="button" class="sort-btn" data-sort-table="athletes" data-sort-field="id_athlete">ID</button></th>
+            <th><button type="button" class="sort-btn" data-sort-table="athletes" data-sort-field="first_name">Nombre</button></th>
+            <th>Cédula</th>
+            <th><button type="button" class="sort-btn" data-sort-table="athletes" data-sort-field="email">Email</button></th>
+            <th>Teléfono</th>
+            <th>Estatus</th>
+            <th>Sangre</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pagination-bar">
+      <button id="athletesPrevPage" class="table-btn" type="button">Anterior</button>
+      <span id="athletesPageInfo" class="muted-text">Pagina 1</span>
+      <button id="athletesNextPage" class="table-btn" type="button">Siguiente</button>
+    </div>
+
+    <section id="editAthleteSection" class="edit-panel hidden">
+      <h3>Editar atleta</h3>
+      <form id="editAthleteForm" class="admin-form">
+        <input id="editAthleteId" type="hidden" />
+
+        <label for="editAthleteFirstName">Nombre</label>
+        <input id="editAthleteFirstName" required maxlength="100" />
+
+        <label for="editAthleteLastName">Apellido</label>
+        <input id="editAthleteLastName" required maxlength="100" />
+
+        <label for="editAthleteCedula">Cédula</label>
+        <input id="editAthleteCedula" required maxlength="30" />
+
+        <label for="editAthleteEmail">Email</label>
+        <input id="editAthleteEmail" type="email" required maxlength="120" />
+
+        <label for="editAthletePhone">Teléfono</label>
+        <input id="editAthletePhone" maxlength="30" />
+
+        <label for="editAthletePhoto">Foto (dejar vacío para no cambiar)</label>
+        <input id="editAthletePhoto" type="file" accept="image/png,image/jpeg,image/gif,image/webp" />
+        <input id="editAthletePhotoUrl" type="hidden" />
+        <img id="editAthletePhotoPreview" alt="Foto actual del atleta" class="hidden" style="max-width: 120px; border-radius: 8px;" />
+
+        <label for="editAthleteBirthdate">Fecha de nacimiento</label>
+        <input id="editAthleteBirthdate" type="date" />
+
+        <label for="editAthleteHeight">Estatura (cm)</label>
+        <input id="editAthleteHeight" type="number" step="0.1" min="0" />
+
+        <label for="editAthleteWeight">Peso (kg)</label>
+        <input id="editAthleteWeight" type="number" step="0.1" min="0" />
+
+        <label for="editAthleteStatus">Estatus</label>
+        <select id="editAthleteStatus" required></select>
+
+        <label for="editAthleteBlood">Tipo de sangre</label>
+        <select id="editAthleteBlood"></select>
+
+        <div class="hero-actions">
+          <button type="submit" class="btn primary">Guardar cambios</button>
+          <button id="cancelEditAthlete" type="button" class="btn secondary">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </article>
+</section>
+
+<section class="content-grid users-roles-grid">
+  <article class="panel-card">
+    <h3>Catálogo de condiciones médicas</h3>
+    <form id="createCatalogConditionForm" class="admin-form">
+      <label for="catalogConditionName">Nombre</label>
+      <input id="catalogConditionName" required maxlength="100" placeholder="Asma" />
+      <button type="submit" class="btn primary">Agregar</button>
+    </form>
+    <div class="table-wrap">
+      <table class="admin-table" id="catalogConditionsTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <section id="editCatalogConditionSection" class="edit-panel hidden">
+      <h3>Editar condición</h3>
+      <form id="editCatalogConditionForm" class="admin-form">
+        <input id="editCatalogConditionId" type="hidden" />
+        <label for="editCatalogConditionName">Nombre</label>
+        <input id="editCatalogConditionName" required maxlength="100" />
+        <div class="hero-actions">
+          <button type="submit" class="btn primary">Guardar</button>
+          <button id="cancelEditCatalogCondition" type="button" class="btn secondary">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </article>
+</section>
+
+<section class="content-grid users-roles-grid">
+  <article class="panel-card">
+    <h3>Condiciones médicas del atleta</h3>
+    <form id="createMedicalConditionForm" class="admin-form">
+      <label for="medicalConditionAthlete">Atleta</label>
+      <select id="medicalConditionAthlete" required></select>
+
+      <label for="medicalConditionCondition">Condición</label>
+      <select id="medicalConditionCondition" required></select>
+
+      <label for="medicalConditionNotes">Notas</label>
+      <input id="medicalConditionNotes" maxlength="255" placeholder="Notas (opcional)" />
+
+      <button type="submit" class="btn primary">Asignar condición</button>
+    </form>
+    <div class="table-wrap">
+      <table class="admin-table" id="medicalConditionsTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Atleta</th>
+            <th>Condición</th>
+            <th>Notas</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="panel-card">
+    <h3>Evaluaciones médicas</h3>
+    <form id="createMedicalEvaluationForm" class="admin-form">
+      <label for="medicalEvaluationAthlete">Atleta</label>
+      <select id="medicalEvaluationAthlete" required></select>
+
+      <label for="medicalEvaluationEvaluator">Evaluador</label>
+      <input id="medicalEvaluationEvaluator" required maxlength="100" placeholder="Nombre del evaluador" />
+
+      <label for="medicalEvaluationNotes">Notas</label>
+      <input id="medicalEvaluationNotes" maxlength="255" placeholder="Notas (opcional)" />
+
+      <button type="submit" class="btn primary">Registrar evaluación</button>
+    </form>
+    <div class="table-wrap">
+      <table class="admin-table" id="medicalEvaluationsTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Atleta</th>
+            <th>Evaluador</th>
+            <th>Notas</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+  <div class="modal-card">
+    <h3 id="confirmModalTitle">Confirmar acción</h3>
+    <p id="confirmModalText" class="muted-text">¿Deseas continuar?</p>
+    <div class="hero-actions">
+      <button id="confirmCancel" type="button" class="btn secondary">Cancelar</button>
+      <button id="confirmAccept" type="button" class="btn primary">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/admin_athletes.js') }}"></script>
+{% endblock %}

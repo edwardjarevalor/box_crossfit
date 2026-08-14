@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="requiredView" data-view="admin" class="hidden"></div>
+<section class="hero-card">
+  <div>
+    <p class="eyebrow">Gestión administrativa</p>
+    <h2>Reservas y asistencia</h2>
+    <p>Administra las reservas de clases y registra la presencia de los atletas.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn secondary" href="{{ url_for('frontend_admin') }}">Volver al panel admin</a>
+    <a class="btn primary" href="{{ url_for('frontend_page') }}">Inicio</a>
+  </div>
+</section>
+
+<section class="panel-card">
+  <h3>Estado de sesión</h3>
+  <p id="bookingAuthInfo" class="muted-text">Verificando token...</p>
+  <p id="bookingFeedback" class="message"></p>
+</section>
+
+<section class="content-grid users-roles-grid">
+  <article class="panel-card">
+    <h3>Registrar reserva</h3>
+    <form id="createReservationForm" class="admin-form">
+      <label for="reservationAthlete">Atleta</label><select id="reservationAthlete" required></select>
+      <label for="reservationClass">Clase</label><select id="reservationClass" required></select>
+      <label for="reservationSchedule">Horario</label><select id="reservationSchedule" required></select>
+      <label for="reservationStatus">Estatus</label><select id="reservationStatus" required></select>
+      <label for="reservationDate">Fecha de reserva</label><input id="reservationDate" type="date" required />
+      <button type="submit" class="btn primary">Registrar reserva</button>
+    </form>
+  </article>
+
+  <article class="panel-card">
+    <h3>Reservas registradas</h3>
+    <div class="table-tools"><input id="reservationsSearch" placeholder="Buscar atleta, clase, horario o estatus" /></div>
+    <div class="table-wrap">
+      <table class="admin-table" id="reservationsTable">
+        <thead><tr><th>ID</th><th>Atleta</th><th>Clase</th><th>Horario</th><th>Fecha</th><th>Estatus</th><th>Acciones</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <section id="editReservationSection" class="edit-panel hidden">
+      <h3>Editar reserva</h3>
+      <form id="editReservationForm" class="admin-form">
+        <input id="editReservationId" type="hidden" />
+        <label for="editReservationAthlete">Atleta</label><select id="editReservationAthlete" required></select>
+        <label for="editReservationClass">Clase</label><select id="editReservationClass" required></select>
+        <label for="editReservationSchedule">Horario</label><select id="editReservationSchedule" required></select>
+        <label for="editReservationStatus">Estatus</label><select id="editReservationStatus" required></select>
+        <label for="editReservationDate">Fecha de reserva</label><input id="editReservationDate" type="date" required />
+        <div class="hero-actions"><button type="submit" class="btn primary">Guardar cambios</button><button id="cancelEditReservation" type="button" class="btn secondary">Cancelar</button></div>
+      </form>
+    </section>
+  </article>
+</section>
+
+<section class="content-grid users-roles-grid">
+  <article class="panel-card">
+    <h3>Registrar asistencia</h3>
+    <form id="createAttendanceForm" class="admin-form">
+      <label for="attendanceReservation">Reserva</label><select id="attendanceReservation" required></select>
+      <label for="attendancePresent">Registro</label><select id="attendancePresent" required><option value="true">Presente</option><option value="false">Ausente</option></select>
+      <label for="attendanceAbsenceNote">Motivo de ausencia</label><input id="attendanceAbsenceNote" maxlength="255" placeholder="Opcional" />
+      <button type="submit" class="btn primary">Registrar asistencia</button>
+    </form>
+  </article>
+
+  <article class="panel-card">
+    <h3>Asistencias registradas</h3>
+    <div class="table-tools"><input id="attendanceSearch" placeholder="Buscar atleta, clase, horario o registro" /></div>
+    <div class="table-wrap">
+      <table class="admin-table" id="attendanceTable">
+        <thead><tr><th>ID</th><th>Reserva</th><th>Atleta</th><th>Clase</th><th>Horario</th><th>Registro</th><th>Fecha</th><th>Acciones</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <section id="editAttendanceSection" class="edit-panel hidden">
+      <h3>Editar asistencia</h3>
+      <form id="editAttendanceForm" class="admin-form">
+        <input id="editAttendanceId" type="hidden" />
+        <p id="editAttendanceReservationInfo" class="muted-text"></p>
+        <label for="editAttendancePresent">Registro</label><select id="editAttendancePresent" required><option value="true">Presente</option><option value="false">Ausente</option></select>
+        <label for="editAttendanceAbsenceNote">Motivo de ausencia</label><input id="editAttendanceAbsenceNote" maxlength="255" placeholder="Opcional" />
+        <div class="hero-actions"><button type="submit" class="btn primary">Guardar cambios</button><button id="cancelEditAttendance" type="button" class="btn secondary">Cancelar</button></div>
+      </form>
+    </section>
+  </article>
+</section>
+
+<script src="{{ url_for('static', filename='js/admin_reservations_attendance.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Box Crossfit | Plataforma</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <div class="brand-mark">BX</div>
+          <div>
+            <h1>Box Crossfit</h1>
+            <p>Plataforma operativa</p>
+          </div>
+        </div>
+
+        {% if nav_view == 'root' %}
+        <nav class="nav-links">
+          <a href="{{ url_for('frontend_root') }}">Inicio</a>
+          <a href="#createBoxForm">Crear box</a>
+          <a href="#createAdminForm">Crear administrador</a>
+        </nav>
+        {% elif nav_view == 'admin' %}
+        <nav class="nav-links">
+          <a href="{{ url_for('frontend_admin') }}">Inicio</a>
+          <a href="{{ url_for('frontend_admin_users_roles') }}">Usuarios y roles</a>
+          <a href="{{ url_for('frontend_admin_athletes') }}">Atletas</a>
+          <a href="{{ url_for('frontend_admin_coaches') }}">Coaches</a>
+          <a href="{{ url_for('frontend_admin_classes_schedules') }}">Clases y horarios</a>
+          <a href="{{ url_for('frontend_admin_reservations_attendance') }}">Reservas y asistencia</a>
+          <a href="{{ url_for('frontend_admin_memberships') }}">Membresías</a>
+          <a href="{{ url_for('frontend_admin_payments_invoices') }}">Pagos y facturación</a>
+          <a href="{{ url_for('frontend_admin_training_wods') }}">Entrenamiento y WODs</a>
+          <a href="{{ url_for('frontend_admin_class_sessions') }}">Sesión de clase</a>
+          <a href="#module-performance">Progreso del atleta</a>
+          <a href="#module-notifications">Notificaciones</a>
+          <a href="#module-discounts">Descuentos</a>
+          <a href="#module-audit">Auditoría</a>
+          <a href="#module-settings">Configuración</a>
+        </nav>
+        {% elif nav_view == 'coach' %}
+        <nav class="nav-links">
+          <a href="{{ url_for('frontend_coach') }}">Inicio</a>
+          <a href="#module-my-classes">Mis clases</a>
+          <a href="#module-class-tools">Herramientas de clase</a>
+          <a href="#module-athlete-insights">Atletas de la clase</a>
+          <a href="#module-attendance">Control de asistencia</a>
+          <a href="#module-training-library">Biblioteca de entrenamiento</a>
+          <a href="#module-notifications">Notificaciones</a>
+        </nav>
+        {% elif nav_view == 'athlete' %}
+        <nav class="nav-links">
+          <a href="{{ url_for('frontend_athlete') }}">Inicio</a>
+          <a href="#module-booking">Reservar clase</a>
+          <a href="#module-membership">Mi membresía</a>
+          <a href="#module-payments">Pagos</a>
+          <a href="#module-performance">Mi progreso</a>
+          <a href="#module-health">Mi salud</a>
+          <a href="#module-notifications">Notificaciones</a>
+          <a href="#module-profile">Mi perfil</a>
+        </nav>
+        {% else %}
+        <nav class="nav-links">
+          <a href="{{ url_for('frontend_page') }}">Inicio</a>
+        </nav>
+        {% endif %}
+
+        <div class="sidebar-foot">
+          <p>Sesión activa:</p>
+          <ul>
+            <li>{{ {'root': 'Root', 'admin': 'Administrador', 'coach': 'Coach', 'athlete': 'Atleta'}.get(nav_view, 'Invitado') }}</li>
+          </ul>
+          {% if nav_view in ('root', 'admin', 'coach', 'athlete') %}
+          <button id="logoutBtn" type="button" class="btn logout-btn">Salir</button>
+          {% endif %}
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </body>
+</html>

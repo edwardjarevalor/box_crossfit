@@ -1,0 +1,37 @@
+from backend.app.extensions import db
+from .skills import Skill
+from .exercises import Exercise
+
+class SkillExercise(db.Model):
+    __tablename__ = "skill_exercises"
+
+    id_skill_exercise = db.Column(db.Integer, primary_key=True)
+
+    id_skill = db.Column(
+        db.Integer,
+        db.ForeignKey("skills.id_skill"),
+        nullable=False
+    )
+
+    id_exercise = db.Column(
+        db.Integer,
+        db.ForeignKey("exercises.id_exercise"),
+        nullable=False
+    )
+
+    # Prescripción del ejercicio (ej: "10 minutes practice", "3 sets of 30s")
+    prescription = db.Column(db.String(100), nullable=False)
+
+    # Campos estructurados de la prescripción
+    reps = db.Column(db.Integer, nullable=True)
+    rounds = db.Column(db.Integer, nullable=True)
+    time = db.Column(db.String(20), nullable=True)
+    weight = db.Column(db.String(20), nullable=True)
+
+    exercise = db.relationship("Exercise", backref="skill_links")
+
+    def to_dict(self):
+        return {c.name: getattr(self, c.name) for c in self.__table__.columns}
+
+    def __repr__(self):
+        return f"<SkillExercise Skill={self.id_skill} Exercise={self.id_exercise}>"

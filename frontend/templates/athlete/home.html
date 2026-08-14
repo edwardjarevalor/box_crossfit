@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="requiredView" data-view="athlete" class="hidden"></div>
+<section class="hero-card">
+  <div>
+    <p class="eyebrow">Vista Atleta</p>
+    <h2>Mi experiencia personal</h2>
+    <p>Reserva clases, revisa tu membresía y sigue tu progreso desde un panel claro y orientado al atleta.</p>
+  </div>
+  <a class="btn secondary" href="{{ url_for('frontend_page') }}">Volver</a>
+</section>
+
+<section class="content-grid">
+  <article class="panel-card" id="module-booking">
+    <h3>Reservar clase</h3>
+    <p class="muted-text">Calendario, horarios disponibles, capacidad, reservar/cancelar cupo e historial.</p>
+  </article>
+  <article class="panel-card" id="module-membership">
+    <h3>Mi membresía</h3>
+    <p class="muted-text">Tipo, fecha de inicio y vencimiento, estado, historial de pagos, facturas y descuentos.</p>
+  </article>
+  <article class="panel-card" id="module-payments">
+    <h3>Pagos</h3>
+    <p class="muted-text">Registrar pago, subir comprobante, ver facturas y descuentos aplicados.</p>
+  </article>
+  <article class="panel-card" id="module-performance">
+    <h3>Mi progreso</h3>
+    <p class="muted-text">PRs por ejercicio, historial y comparación; medidas corporales e historial de mediciones.</p>
+  </article>
+  <article class="panel-card" id="module-health">
+    <h3>Mi salud</h3>
+    <p class="muted-text">Condiciones médicas, restricciones, evaluaciones y recomendaciones del coach.</p>
+  </article>
+  <article class="panel-card" id="module-notifications">
+    <h3>Notificaciones</h3>
+    <p class="muted-text">Reservas, vencimiento de membresía, morosidad, pagos, medidas y PRs.</p>
+  </article>
+  <article class="panel-card" id="module-profile">
+    <h3>Mi perfil</h3>
+    <p class="muted-text">Datos personales, foto, teléfono, email y actualización de datos.</p>
+  </article>
+</section>
+{% endblock %}

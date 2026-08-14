@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="requiredView" data-view="admin" class="hidden"></div>
+<section class="hero-card">
+  <div>
+    <p class="eyebrow">Gestión administrativa</p>
+    <h2>Gestión de coaches</h2>
+    <p>Registro, perfil y estatus de entrenadores del box.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn secondary" href="{{ url_for('frontend_admin') }}">Volver al panel admin</a>
+    <a class="btn primary" href="{{ url_for('frontend_page') }}">Inicio</a>
+  </div>
+</section>
+
+<section class="panel-card">
+  <h3>Estado de sesión</h3>
+  <p id="coachAdminAuthInfo" class="muted-text">Verificando token...</p>
+  <p id="coachAdminFeedback" class="message"></p>
+</section>
+
+<section class="content-grid users-roles-grid">
+  <article class="panel-card">
+    <h3>Registrar coach</h3>
+    <form id="createCoachForm" class="admin-form">
+      <label for="coachFirstName">Nombre</label>
+      <input id="coachFirstName" required maxlength="100" placeholder="Nombre" />
+
+      <label for="coachLastName">Apellido</label>
+      <input id="coachLastName" required maxlength="100" placeholder="Apellido" />
+
+      <label for="coachCedula">Cédula</label>
+      <input id="coachCedula" required maxlength="30" placeholder="Cédula" />
+
+      <label for="coachEmail">Email</label>
+      <input id="coachEmail" type="email" required maxlength="120" placeholder="correo@dominio.com" />
+
+      <label for="coachPhone">Teléfono</label>
+      <input id="coachPhone" maxlength="20" placeholder="Teléfono" />
+
+      <label for="coachBirthdate">Fecha de nacimiento</label>
+      <input id="coachBirthdate" type="date" />
+
+      <label for="coachBlood">Tipo de sangre</label>
+      <select id="coachBlood"></select>
+
+      <label for="coachStatus">Estatus</label>
+      <select id="coachStatus" required></select>
+
+      <button type="submit" class="btn primary">Registrar coach</button>
+    </form>
+  </article>
+
+  <article class="panel-card">
+    <h3>Coaches registrados</h3>
+    <div class="table-tools">
+      <input id="coachesSearch" placeholder="Buscar coach por nombre o email" />
+    </div>
+    <div class="table-wrap">
+      <table class="admin-table" id="coachesTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Cédula</th>
+            <th>Email</th>
+            <th>Teléfono</th>
+            <th>Fecha de nacimiento</th>
+            <th>Sangre</th>
+            <th>Estatus</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <section id="editCoachSection" class="edit-panel hidden">
+      <h3>Editar coach</h3>
+      <form id="editCoachForm" class="admin-form">
+        <input id="editCoachId" type="hidden" />
+        <label for="editCoachFirstName">Nombre</label>
+        <input id="editCoachFirstName" required maxlength="100" />
+        <label for="editCoachLastName">Apellido</label>
+        <input id="editCoachLastName" required maxlength="100" />
+        <label for="editCoachCedula">Cédula</label>
+        <input id="editCoachCedula" required maxlength="30" />
+        <label for="editCoachEmail">Email</label>
+        <input id="editCoachEmail" type="email" required maxlength="120" />
+        <label for="editCoachPhone">Teléfono</label>
+        <input id="editCoachPhone" maxlength="20" />
+        <label for="editCoachBirthdate">Fecha de nacimiento</label>
+        <input id="editCoachBirthdate" type="date" />
+        <label for="editCoachBlood">Tipo de sangre</label>
+        <select id="editCoachBlood"></select>
+        <label for="editCoachStatus">Estatus</label>
+        <select id="editCoachStatus" required></select>
+        <div class="hero-actions">
+          <button type="submit" class="btn primary">Guardar cambios</button>
+          <button id="cancelEditCoach" type="button" class="btn secondary">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </article>
+</section>
+
+<script src="{{ url_for('static', filename='js/admin_coaches.js') }}"></script>
+{% endblock %}
