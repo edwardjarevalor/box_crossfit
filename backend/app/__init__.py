@@ -1,5 +1,6 @@
 import importlib
 import pkgutil
+import tempfile
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -403,6 +404,32 @@ def _register_blueprints(app):
     app.register_blueprint(athlete_app_bp)
 
 
+def _normalize_database_uri(app):
+    uri = str(app.config.get("SQLALCHEMY_DATABASE_URI") or "").strip().strip('"').strip("'")
+    if not uri:
+        return
+
+    if uri.startswith("postgres://"):
+        uri = "postgresql://" + uri[len("postgres://"):]
+
+    if uri.startswith("sqlite:///"):
+        sqlite_target = uri[len("sqlite:///"):]
+        if sqlite_target and sqlite_target != ":memory:":
+            db_path = Path(sqlite_target) if sqlite_target.startswith("/") else Path(app.instance_path) / sqlite_target
+            try:
+                db_path.parent.mkdir(parents=True, exist_ok=True)
+                # Verifica permiso real de escritura en la carpeta destino.
+                with tempfile.NamedTemporaryFile(dir=str(db_path.parent), prefix=".rwtest_", delete=True):
+                    pass
+            except OSError:
+                fallback = Path("/tmp") / db_path.name
+                fallback.parent.mkdir(parents=True, exist_ok=True)
+                db_path = fallback
+            uri = f"sqlite:///{db_path.as_posix()}"
+
+    app.config["SQLALCHEMY_DATABASE_URI"] = uri
+
+
 def create_app(config_object=Config):
     project_root = Path(__file__).resolve().parents[2]
     app = Flask(
@@ -412,6 +439,7 @@ def create_app(config_object=Config):
         static_url_path="/static",
     )
     app.config.from_object(config_object)
+    _normalize_database_uri(app)
 
     origins = [origin.strip() for origin in app.config.get("CORS_ORIGINS", "").split(",") if origin.strip()]
     if origins:
