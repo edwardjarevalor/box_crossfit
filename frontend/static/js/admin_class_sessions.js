@@ -39,6 +39,44 @@ document.addEventListener('DOMContentLoaded', () => {
     const coach = state.coaches.find((item) => item.id_coach === id);
     return coach ? `${coach.first_name} ${coach.last_name}` : 'Coach';
   };
+  const normalized = (value) => String(value || '').trim().toLowerCase();
+  const weekdayRank = (weekdayId) => {
+    const name = normalized(weekdayName(weekdayId));
+    const ranks = {
+      lunes: 1,
+      monday: 1,
+      martes: 2,
+      tuesday: 2,
+      miercoles: 3,
+      miércoles: 3,
+      wednesday: 3,
+      jueves: 4,
+      thursday: 4,
+      viernes: 5,
+      friday: 5,
+      sabado: 6,
+      sábado: 6,
+      saturday: 6,
+      domingo: 7,
+      sunday: 7,
+    };
+    return ranks[name] || 99;
+  };
+  const compareSchedules = (a, b) => {
+    const classCmp = normalized(className(a.id_class)).localeCompare(normalized(className(b.id_class)));
+    if (classCmp !== 0) return classCmp;
+
+    const weekdayCmp = weekdayRank(a.id_weekday) - weekdayRank(b.id_weekday);
+    if (weekdayCmp !== 0) return weekdayCmp;
+
+    const startCmp = normalized(a.start_time).localeCompare(normalized(b.start_time));
+    if (startCmp !== 0) return startCmp;
+
+    const endCmp = normalized(a.end_time).localeCompare(normalized(b.end_time));
+    if (endCmp !== 0) return endCmp;
+
+    return normalized(coachName(a.id_coach)).localeCompare(normalized(coachName(b.id_coach)));
+  };
   const blockName = (key, id) => {
     if (!id) return '—';
     const item = state.blocks[key].find((entry) => entry[blockConfigs.find((c) => c.key === key).pk] === id);
@@ -49,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const fillScheduleSelect = () => {
     scheduleSelect.innerHTML = '<option value="" disabled selected>Seleccione un horario</option>';
-    state.schedules.forEach((schedule) => {
+    [...state.schedules].sort(compareSchedules).forEach((schedule) => {
       const option = document.createElement('option');
       option.value = schedule.id_schedule;
       option.textContent = scheduleLabel(schedule);
@@ -84,9 +122,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const renderBlockExercises = (cfg) => {
     const body = document.getElementById(`blockExercisesTable_${cfg.key}`).querySelector('tbody');
     body.innerHTML = '';
+    const hasDistance = ['warmup', 'wod', 'complementary', 'cooldown'].includes(cfg.key);
     state.blockExercises[cfg.key].forEach((item) => {
       const row = document.createElement('tr');
-      row.innerHTML = `<td>${exerciseName(item.id_exercise)}</td><td>${item.reps ?? ''}</td><td>${item.rounds ?? ''}</td><td>${item.time || ''}</td><td>${item.weight || ''}</td><td><button type="button" class="table-btn danger" data-block-key="${cfg.key}" data-delete-exercise="${item[cfg.exercisePk]}">Eliminar</button></td>`;
+      row.innerHTML = hasDistance
+        ? `<td>${exerciseName(item.id_exercise)}</td><td>${item.reps ?? ''}</td><td>${item.rounds ?? ''}</td><td>${item.time || ''}</td><td>${item.distance || ''}</td><td>${item.weight || ''}</td><td><button type="button" class="table-btn danger" data-block-key="${cfg.key}" data-delete-exercise="${item[cfg.exercisePk]}">Eliminar</button></td>`
+        : `<td>${exerciseName(item.id_exercise)}</td><td>${item.reps ?? ''}</td><td>${item.rounds ?? ''}</td><td>${item.time || ''}</td><td>${item.weight || ''}</td><td><button type="button" class="table-btn danger" data-block-key="${cfg.key}" data-delete-exercise="${item[cfg.exercisePk]}">Eliminar</button></td>`;
       body.appendChild(row);
     });
   };
@@ -134,6 +175,63 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    const editBtn = document.querySelector(`[data-edit-block="${cfg.key}"]`);
+    if (editBtn) {
+      editBtn.addEventListener('click', async () => {
+        try {
+          const select = document.getElementById(`blockSelect_${cfg.key}`);
+          const blockId = Number(select.value);
+          if (!blockId) throw new Error(`Selecciona un bloque de ${cfg.label} para editar`);
+
+          const current = state.blocks[cfg.key].find((item) => Number(item[cfg.pk]) === blockId);
+          const currentName = current?.name || '';
+          const newName = window.prompt(`Nuevo nombre para ${cfg.label}:`, currentName);
+          if (newName === null) return;
+
+          const trimmed = newName.trim();
+          if (!trimmed) throw new Error('El nombre no puede quedar vacío');
+
+          await request(`${cfg.blockEndpoint}/${blockId}`, {
+            method: 'PUT',
+            body: JSON.stringify({ name: trimmed }),
+          });
+
+          const blocks = await request(cfg.blockEndpoint);
+          state.blocks[cfg.key] = blocks || [];
+          fillBlockSelect(cfg);
+          select.value = String(blockId);
+          message(`Bloque de ${cfg.label} actualizado.`, 'success');
+        } catch (error) {
+          message(error.message, 'error');
+        }
+      });
+    }
+
+    const deleteBtn = document.querySelector(`[data-delete-block="${cfg.key}"]`);
+    if (deleteBtn) {
+      deleteBtn.addEventListener('click', async () => {
+        try {
+          const select = document.getElementById(`blockSelect_${cfg.key}`);
+          const blockId = Number(select.value);
+          if (!blockId) throw new Error(`Selecciona un bloque de ${cfg.label} para eliminar`);
+
+          if (!window.confirm(`¿Eliminar el bloque de ${cfg.label} seleccionado?`)) return;
+
+          await request(`${cfg.blockEndpoint}/${blockId}`, { method: 'DELETE' });
+
+          const blocks = await request(cfg.blockEndpoint);
+          state.blocks[cfg.key] = blocks || [];
+          fillBlockSelect(cfg);
+          select.value = '';
+          state.blockExercises[cfg.key] = [];
+          renderBlockExercises(cfg);
+          message(`Bloque de ${cfg.label} eliminado.`, 'success');
+        } catch (error) {
+          message(error.message, 'error');
+        }
+      });
+    }
+
     document.querySelector(`[data-exercise-form="${cfg.key}"]`).addEventListener('submit', async (event) => {
       event.preventDefault();
       try {
@@ -144,6 +242,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const reps = form.querySelector('[data-field="reps"]').value;
         const rounds = form.querySelector('[data-field="rounds"]').value;
         const time = form.querySelector('[data-field="time"]').value.trim();
+        const distanceInput = form.querySelector('[data-field="distance"]');
+        const distance = distanceInput ? distanceInput.value.trim() : '';
         const weight = form.querySelector('[data-field="weight"]').value.trim();
         const payload = {
           [cfg.linkField]: Number(blockId),
@@ -151,6 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
           reps: reps ? Number(reps) : null,
           rounds: rounds ? Number(rounds) : null,
           time: time || null,
+          distance: distance || null,
           weight: weight || null,
         };
         await request(cfg.exerciseEndpoint, { method: 'POST', body: JSON.stringify(payload) });
@@ -185,6 +286,22 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('sessionNotes').value = '';
   };
 
+  const setSessionFormMode = (editing, session = null) => {
+    const saveBtn = document.getElementById('saveSessionBtn');
+    const formTitle = document.querySelector('#classSessionForm').closest('section').querySelector('h3');
+    if (editing) {
+      if (saveBtn) saveBtn.textContent = 'Actualizar sesión';
+      if (formTitle) formTitle.textContent = '8. Editar sesión de clase';
+      if (session) {
+        document.getElementById('sessionStatusInfo').textContent = `Editando sesión #${session.id_class_session} del ${session.date}.`;
+      }
+      return;
+    }
+
+    if (saveBtn) saveBtn.textContent = 'Guardar sesión';
+    if (formTitle) formTitle.textContent = '8. Guardar sesión de clase';
+  };
+
   const applySessionToForm = async (session) => {
     state.currentSession = session;
     blockConfigs.forEach((cfg) => {
@@ -193,13 +310,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.getElementById('sessionNotes').value = session.notes || '';
     document.getElementById('deleteSessionBtn').classList.remove('hidden');
+    setSessionFormMode(true, session);
     await Promise.all(blockConfigs.map((cfg) => loadBlockExercises(cfg)));
   };
 
   const renderSessionsTable = () => {
     const body = document.getElementById('classSessionsTable').querySelector('tbody');
     body.innerHTML = '';
-    state.sessions.forEach((session) => {
+    const sortedSessions = [...state.sessions].sort((left, right) => {
+      const leftSchedule = state.schedules.find((item) => item.id_schedule === left.id_schedule);
+      const rightSchedule = state.schedules.find((item) => item.id_schedule === right.id_schedule);
+      if (leftSchedule && rightSchedule) {
+        const scheduleCmp = compareSchedules(leftSchedule, rightSchedule);
+        if (scheduleCmp !== 0) return scheduleCmp;
+      }
+      if (left.date !== right.date) {
+        return normalized(left.date).localeCompare(normalized(right.date));
+      }
+      return Number(left.id_class_session) - Number(right.id_class_session);
+    });
+
+    sortedSessions.forEach((session) => {
       const schedule = state.schedules.find((item) => item.id_schedule === session.id_schedule);
       const sessionScheduleLabel = schedule ? scheduleLabel(schedule) : `Horario #${session.id_schedule}`;
       const row = document.createElement('tr');
@@ -252,11 +383,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const found = state.sessions.find((item) => item.id_schedule === Number(idSchedule) && item.date === date);
       if (found) {
         await applySessionToForm(found);
-        document.getElementById('sessionStatusInfo').textContent = `Sesión existente cargada para el ${date}.`;
+        document.getElementById('sessionStatusInfo').textContent = `Sesión existente cargada para el ${date}. Puedes editarla y guardar cambios.`;
       } else {
         state.currentSession = null;
         resetBlocksSelection();
         document.getElementById('deleteSessionBtn').classList.add('hidden');
+        setSessionFormMode(false);
         document.getElementById('sessionStatusInfo').textContent = `No hay sesión registrada para el ${date}. Se creará una nueva al guardar.`;
       }
     } catch (error) {
@@ -281,6 +413,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const response = await request(id ? `/class-sessions/${id}` : '/class-sessions', { method: id ? 'PUT' : 'POST', body: JSON.stringify(payload) });
       state.currentSession = response.class_session;
       document.getElementById('deleteSessionBtn').classList.remove('hidden');
+      setSessionFormMode(true, state.currentSession);
       await loadSessions();
       message(id ? 'Sesión de clase actualizada.' : 'Sesión de clase creada.', 'success');
     } catch (error) {
@@ -296,6 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
       state.currentSession = null;
       resetBlocksSelection();
       document.getElementById('deleteSessionBtn').classList.add('hidden');
+      setSessionFormMode(false);
       await loadSessions();
       message('Sesión eliminada.', 'success');
     } catch (error) {
@@ -321,6 +455,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   refresh()
     .then(async () => {
+      setSessionFormMode(false);
       await loadSessions();
       message('Datos cargados correctamente.', 'success');
     })

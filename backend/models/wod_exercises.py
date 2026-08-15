@@ -30,6 +30,7 @@ class WodExercise(db.Model):
     reps = db.Column(db.Integer, nullable=True)
     rounds = db.Column(db.Integer, nullable=True)
     time = db.Column(db.String(20), nullable=True)
+    distance = db.Column(db.String(20), nullable=True)
     weight = db.Column(db.String(20), nullable=True)
 
     exercise = db.relationship("Exercise", backref="wod_links")

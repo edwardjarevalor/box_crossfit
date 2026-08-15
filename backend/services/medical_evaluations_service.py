@@ -1,4 +1,5 @@
 from sqlalchemy.exc import IntegrityError
+from datetime import date
 
 from backend.app.extensions import db
 from backend.models.athletes import Athlete
@@ -6,6 +7,17 @@ from backend.models.medical_evaluations import MedicalEvaluation
 
 
 class MedicalEvaluationsService:
+
+    @staticmethod
+    def _parse_date(value, field_name="evaluation_date"):
+        if value in (None, ""):
+            return None
+        if isinstance(value, date):
+            return value
+        try:
+            return date.fromisoformat(str(value))
+        except ValueError:
+            raise ValueError(f"{field_name} debe tener formato YYYY-MM-DD")
 
     @staticmethod
     def _role_name(actor):
@@ -29,17 +41,21 @@ class MedicalEvaluationsService:
 
         id_athlete = data.get("id_athlete")
         evaluator = (data.get("evaluator") or "").strip()
+        evaluation_date = MedicalEvaluationsService._parse_date(data.get("evaluation_date"))
 
         if id_athlete in (None, ""):
             raise ValueError("id_athlete es requerido")
         if not evaluator:
             raise ValueError("evaluator es requerido")
+        if evaluation_date is None:
+            raise ValueError("evaluation_date es requerida")
 
         if not MedicalEvaluationsService._athlete_in_scope(id_athlete, actor):
             raise ValueError("id_athlete invalido o fuera de tu box")
 
         medical_evaluation = MedicalEvaluation(
             id_athlete=id_athlete,
+            evaluation_date=evaluation_date,
             evaluator=evaluator,
             notes=data.get("notes"),
         )
@@ -77,6 +93,11 @@ class MedicalEvaluationsService:
             medical_evaluation.id_athlete = data["id_athlete"]
         if "evaluator" in data and data["evaluator"] is not None:
             medical_evaluation.evaluator = str(data["evaluator"]).strip()
+        if "evaluation_date" in data:
+            parsed_date = MedicalEvaluationsService._parse_date(data.get("evaluation_date"))
+            if parsed_date is None:
+                raise ValueError("evaluation_date es requerida")
+            medical_evaluation.evaluation_date = parsed_date
         if "notes" in data:
             medical_evaluation.notes = data["notes"]
 

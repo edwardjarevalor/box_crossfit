@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const feedback = document.getElementById('trainingFeedback');
   const message = (text, kind = '') => { feedback.className = `message ${kind}`.trim(); feedback.textContent = text; };
+  const normalize = (value) => String(value || '').trim().toLowerCase();
   const request = async (path, options = {}) => {
     if (!state.token) throw new Error('No hay token. Inicia sesión primero.');
     const response = await fetch(`${window.location.origin}${path}`, { ...options, headers: { Authorization: `Bearer ${state.token}`, 'Content-Type': 'application/json' } });
@@ -22,16 +23,42 @@ document.addEventListener('DOMContentLoaded', () => {
   const fillTypes = () => { const select = document.getElementById('wodType'); select.innerHTML = '<option value="" disabled selected>Seleccione una opción</option>'; state.types.forEach((item) => { const option = document.createElement('option'); option.value = item.id_wod_type; option.textContent = item.name; select.appendChild(option); }); };
   const renderTypes = () => { const body = wodTypesTable.querySelector('tbody'); body.innerHTML = ''; state.types.forEach((item) => { const row = document.createElement('tr'); row.innerHTML = `<td>${item.name}</td><td>${item.description || ''}</td><td><button type="button" class="table-btn" data-type-edit="${item.id_wod_type}">Editar</button><button type="button" class="table-btn danger" data-type-delete="${item.id_wod_type}">Eliminar</button></td>`; body.appendChild(row); }); };
   const renderWods = () => { const body = wodsTable.querySelector('tbody'); body.innerHTML = ''; state.wods.forEach((item) => { const row = document.createElement('tr'); row.innerHTML = `<td>${item.name}</td><td>${typeName(item.id_wod_type)}</td><td>${item.description || ''}</td><td><button type="button" class="table-btn" data-wod-edit="${item.id_wod}">Editar</button><button type="button" class="table-btn danger" data-wod-delete="${item.id_wod}">Eliminar</button></td>`; body.appendChild(row); }); };
-  const resetTypeForm = () => { state.editingTypeId = null; document.getElementById('wodTypeForm').reset(); document.getElementById('wodTypeFormTitle').textContent = 'Nuevo tipo de WOD'; document.getElementById('wodTypeSubmit').textContent = 'Registrar tipo'; document.getElementById('cancelWodTypeEdit').classList.add('hidden'); };
-  const resetWodForm = () => { state.editingWodId = null; document.getElementById('wodForm').reset(); document.getElementById('wodFormTitle').textContent = 'Nuevo WOD'; document.getElementById('wodSubmit').textContent = 'Registrar WOD'; document.getElementById('cancelWodEdit').classList.add('hidden'); };
+  const resetTypeForm = () => { state.editingTypeId = null; document.getElementById('wodTypeForm').reset(); document.getElementById('wodTypeFormTitle').textContent = 'Catálogo de tipos de WOD'; document.getElementById('wodTypeSubmit').textContent = 'Registrar tipo'; document.getElementById('cancelWodTypeEdit').classList.add('hidden'); };
+  const resetWodForm = () => { state.editingWodId = null; document.getElementById('wodForm').reset(); document.getElementById('wodFormTitle').textContent = 'Registrar WOD'; document.getElementById('wodSubmit').textContent = 'Guardar WOD'; document.getElementById('cancelWodEdit').classList.add('hidden'); };
 
   // --- Catálogos de ejercicio (categoría, tipo, patrón, progresión) ---
   const catalogConfigs = [
     { key: 'categories', endpoint: '/exercise-categories', idField: 'id_category', tableId: 'categoriesTable', formId: 'categoryForm', nameId: 'categoryName', descId: 'categoryDescription', titleId: 'categoryFormTitle', submitId: 'categorySubmit', cancelId: 'cancelCategoryEdit', editingKey: 'editingCategoryId', newTitle: 'Nueva categoría de ejercicio', newSubmit: 'Registrar categoría', editLabel: 'Editar categoría', deleteConfirm: '¿Eliminar esta categoría?', deletedMsg: 'Categoría eliminada.', savedMsg: 'Categoría registrada.', updatedMsg: 'Categoría actualizada.' },
-    { key: 'exerciseTypes', endpoint: '/exercise-types', idField: 'id_type', tableId: 'exerciseTypesTable', formId: 'exerciseTypeForm', nameId: 'exerciseTypeName', descId: 'exerciseTypeDescription', titleId: 'exerciseTypeFormTitle', submitId: 'exerciseTypeSubmit', cancelId: 'cancelExerciseTypeEdit', editingKey: 'editingExerciseTypeId', newTitle: 'Nuevo tipo de ejercicio', newSubmit: 'Registrar tipo', editLabel: 'Editar tipo', deleteConfirm: '¿Eliminar este tipo?', deletedMsg: 'Tipo eliminado.', savedMsg: 'Tipo registrado.', updatedMsg: 'Tipo actualizado.' },
     { key: 'patterns', endpoint: '/movement-patterns', idField: 'id_pattern', tableId: 'patternsTable', formId: 'patternForm', nameId: 'patternName', descId: 'patternDescription', titleId: 'patternFormTitle', submitId: 'patternSubmit', cancelId: 'cancelPatternEdit', editingKey: 'editingPatternId', newTitle: 'Nuevo patrón de movimiento', newSubmit: 'Registrar patrón', editLabel: 'Editar patrón', deleteConfirm: '¿Eliminar este patrón?', deletedMsg: 'Patrón eliminado.', savedMsg: 'Patrón registrado.', updatedMsg: 'Patrón actualizado.' },
     { key: 'progressions', endpoint: '/progression-levels', idField: 'id_progression', tableId: 'progressionsTable', formId: 'progressionForm', nameId: 'progressionName', descId: 'progressionDescription', titleId: 'progressionFormTitle', submitId: 'progressionSubmit', cancelId: 'cancelProgressionEdit', editingKey: 'editingProgressionId', newTitle: 'Nuevo nivel de progresión', newSubmit: 'Registrar nivel', editLabel: 'Editar nivel', deleteConfirm: '¿Eliminar este nivel?', deletedMsg: 'Nivel eliminado.', savedMsg: 'Nivel registrado.', updatedMsg: 'Nivel actualizado.' },
   ];
+
+  const resolveTypeIdFromCategoryId = async (categoryId) => {
+    const category = state.categories.find((item) => Number(item.id_category) === Number(categoryId));
+    if (!category) {
+      throw new Error('Selecciona una categoría válida');
+    }
+
+    let typeRow = state.exerciseTypes.find((item) => normalize(item.name) === normalize(category.name));
+    if (typeRow) {
+      return Number(typeRow.id_type);
+    }
+
+    const created = await request('/exercise-types', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: category.name,
+        description: category.description || 'Auto-generado desde categoría de ejercicio',
+      }),
+    });
+
+    typeRow = created?.exercise_type || created;
+    if (!typeRow || !typeRow.id_type) {
+      throw new Error('No se pudo sincronizar el tipo de ejercicio con la categoría');
+    }
+    state.exerciseTypes.push(typeRow);
+    return Number(typeRow.id_type);
+  };
 
   const renderCatalogTable = (cfg) => {
     const body = document.getElementById(cfg.tableId).querySelector('tbody');
@@ -107,7 +134,6 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const fillExerciseSelects = () => {
     fillSelect('exerciseCategory', state.categories, 'id_category', 'Seleccione una categoría');
-    fillSelect('exerciseType', state.exerciseTypes, 'id_type', 'Seleccione un tipo');
     fillSelect('exercisePattern', state.patterns, 'id_pattern', 'Seleccione un patrón');
     fillSelect('exerciseProgression', state.progressions, 'id_progression', 'Seleccione un nivel');
   };
@@ -122,11 +148,13 @@ document.addEventListener('DOMContentLoaded', () => {
     event.preventDefault();
     try {
       const id = state.editingExerciseId;
+      const categoryId = Number(document.getElementById('exerciseCategory').value);
+      const typeId = await resolveTypeIdFromCategoryId(categoryId);
       const payload = {
         name: document.getElementById('exerciseName').value.trim(),
         description: document.getElementById('exerciseDescription').value.trim() || null,
-        id_category: Number(document.getElementById('exerciseCategory').value),
-        id_type: Number(document.getElementById('exerciseType').value),
+        id_category: categoryId,
+        id_type: typeId,
         id_pattern: Number(document.getElementById('exercisePattern').value),
         id_progression: Number(document.getElementById('exerciseProgression').value),
       };
@@ -161,7 +189,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('exerciseName').value = exercise.name;
         document.getElementById('exerciseDescription').value = exercise.description || '';
         document.getElementById('exerciseCategory').value = exercise.id_category;
-        document.getElementById('exerciseType').value = exercise.id_type;
         document.getElementById('exercisePattern').value = exercise.id_pattern;
         document.getElementById('exerciseProgression').value = exercise.id_progression;
         state.editingExerciseId = editId;

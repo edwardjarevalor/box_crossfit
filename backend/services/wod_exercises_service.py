@@ -20,15 +20,17 @@ class WodExercisesService:
         reps = data.get("reps")
         rounds = data.get("rounds")
         time = data.get("time")
+        distance = data.get("distance")
         weight = data.get("weight")
 
-        if not any([reps, rounds, time, weight, data.get("prescription")]):
-            raise ValueError("Indica reps, rounds, tiempo, peso o una prescripción")
+        if not any([reps, rounds, time, distance, weight, data.get("prescription")]):
+            raise ValueError("Indica reps, rounds, tiempo, distancia, peso o una prescripción")
 
         prescription = build_prescription(
             reps=reps,
             rounds=rounds,
             time=time,
+            distance=distance,
             weight=weight,
             fallback=data.get("prescription"),
         )
@@ -40,6 +42,7 @@ class WodExercisesService:
             reps=reps,
             rounds=rounds,
             time=time,
+            distance=distance,
             weight=weight,
         )
 
@@ -69,17 +72,18 @@ class WodExercisesService:
             if field in data:
                 setattr(item, field, data[field])
 
-        for field in ("reps", "rounds", "time", "weight"):
+        for field in ("reps", "rounds", "time", "distance", "weight"):
             if field in data:
                 setattr(item, field, data[field])
 
         if "prescription" in data and data["prescription"] is not None:
             item.prescription = str(data["prescription"]).strip()
-        elif any(field in data for field in ("reps", "rounds", "time", "weight")):
+        elif any(field in data for field in ("reps", "rounds", "time", "distance", "weight")):
             item.prescription = build_prescription(
                 reps=item.reps,
                 rounds=item.rounds,
                 time=item.time,
+                distance=item.distance,
                 weight=item.weight,
                 fallback=item.prescription,
             )

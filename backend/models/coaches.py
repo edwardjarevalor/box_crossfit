@@ -38,7 +38,23 @@ class Coach(db.Model):
     status = db.relationship("StatusCoach", backref="coaches")
 
     def to_dict(self):
-        return {c.name: getattr(self, c.name) for c in self.__table__.columns}
+        payload = {c.name: getattr(self, c.name) for c in self.__table__.columns}
+
+        # Normaliza fecha de nacimiento a YYYY-MM-DD para evitar mostrar hora en frontend.
+        birthdate = payload.get("birthdate")
+        if birthdate is not None:
+            if hasattr(birthdate, "isoformat"):
+                payload["birthdate"] = birthdate.isoformat()
+            else:
+                raw = str(birthdate)
+                if "T" in raw:
+                    payload["birthdate"] = raw.split("T", 1)[0]
+                elif " " in raw:
+                    payload["birthdate"] = raw.split(" ", 1)[0]
+                else:
+                    payload["birthdate"] = raw
+
+        return payload
 
     def __repr__(self):
         return f"<Coach {self.first_name} {self.last_name}>"

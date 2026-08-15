@@ -33,15 +33,6 @@
       <label for="athleteCedula">Cédula</label>
       <input id="athleteCedula" required maxlength="30" placeholder="Cédula" />
 
-      <label for="athleteMembershipType">Membresía</label>
-      <select id="athleteMembershipType" required></select>
-
-      <label for="athleteMembershipStart">Inicio de membresía</label>
-      <input id="athleteMembershipStart" type="date" required />
-
-      <label for="athleteMembershipEnd">Fecha de corte de membresía</label>
-      <input id="athleteMembershipEnd" type="date" required />
-
       <label for="athleteEmail">Email</label>
       <input id="athleteEmail" type="email" required maxlength="120" placeholder="correo@dominio.com" />
 
@@ -195,7 +186,8 @@
       <select id="medicalConditionAthlete" required></select>
 
       <label for="medicalConditionCondition">Condición</label>
-      <select id="medicalConditionCondition" required></select>
+      <select id="medicalConditionCondition" required multiple size="6"></select>
+      <small>Selecciona una o varias condiciones (Ctrl/Cmd + clic para selección múltiple).</small>
 
       <label for="medicalConditionNotes">Notas</label>
       <input id="medicalConditionNotes" maxlength="255" placeholder="Notas (opcional)" />
@@ -206,9 +198,9 @@
       <table class="admin-table" id="medicalConditionsTable">
         <thead>
           <tr>
-            <th>ID</th>
+            <th>ID atleta</th>
             <th>Atleta</th>
-            <th>Condición</th>
+            <th>Condiciones médicas</th>
             <th>Notas</th>
             <th>Acciones</th>
           </tr>
@@ -216,6 +208,26 @@
         <tbody></tbody>
       </table>
     </div>
+    <section id="editMedicalConditionSection" class="edit-panel hidden">
+      <h3>Editar registro de condiciones médicas</h3>
+      <form id="editMedicalConditionForm" class="admin-form">
+        <input id="editMedicalConditionAthleteId" type="hidden" />
+
+        <label for="editMedicalConditionAthleteName">Atleta</label>
+        <input id="editMedicalConditionAthleteName" readonly />
+
+        <label for="editMedicalConditionCondition">Condiciones</label>
+        <select id="editMedicalConditionCondition" required multiple size="6"></select>
+
+        <label for="editMedicalConditionNotes">Notas</label>
+        <input id="editMedicalConditionNotes" maxlength="255" placeholder="Notas (opcional)" />
+
+        <div class="hero-actions">
+          <button type="submit" class="btn primary">Guardar cambios</button>
+          <button id="cancelEditMedicalCondition" type="button" class="btn secondary">Cancelar</button>
+        </div>
+      </form>
+    </section>
   </article>
 
   <article class="panel-card">
@@ -223,6 +235,9 @@
     <form id="createMedicalEvaluationForm" class="admin-form">
       <label for="medicalEvaluationAthlete">Atleta</label>
       <select id="medicalEvaluationAthlete" required></select>
+
+      <label for="medicalEvaluationDate">Fecha de evaluación</label>
+      <input id="medicalEvaluationDate" type="date" required />
 
       <label for="medicalEvaluationEvaluator">Evaluador</label>
       <input id="medicalEvaluationEvaluator" required maxlength="100" placeholder="Nombre del evaluador" />
@@ -238,6 +253,7 @@
           <tr>
             <th>ID</th>
             <th>Atleta</th>
+            <th>Fecha</th>
             <th>Evaluador</th>
             <th>Notas</th>
             <th>Acciones</th>
@@ -246,6 +262,29 @@
         <tbody></tbody>
       </table>
     </div>
+    <section id="editMedicalEvaluationSection" class="edit-panel hidden">
+      <h3>Editar evaluación médica</h3>
+      <form id="editMedicalEvaluationForm" class="admin-form">
+        <input id="editMedicalEvaluationId" type="hidden" />
+
+        <label for="editMedicalEvaluationAthlete">Atleta</label>
+        <select id="editMedicalEvaluationAthlete" required></select>
+
+        <label for="editMedicalEvaluationDate">Fecha de evaluación</label>
+        <input id="editMedicalEvaluationDate" type="date" required />
+
+        <label for="editMedicalEvaluationEvaluator">Evaluador</label>
+        <input id="editMedicalEvaluationEvaluator" required maxlength="100" placeholder="Nombre del evaluador" />
+
+        <label for="editMedicalEvaluationNotes">Notas</label>
+        <input id="editMedicalEvaluationNotes" maxlength="255" placeholder="Notas (opcional)" />
+
+        <div class="hero-actions">
+          <button type="submit" class="btn primary">Guardar cambios</button>
+          <button id="cancelEditMedicalEvaluation" type="button" class="btn secondary">Cancelar</button>
+        </div>
+      </form>
+    </section>
   </article>
 </section>
 

@@ -7,7 +7,6 @@ document.addEventListener('DOMContentLoaded', () => {
     token: localStorage.getItem('token') || '',
     myBox: { id_box: null, box_name: '' },
     statuses: [],
-    membershipTypes: [],
     bloodTypes: [],
     conditions: [],
     athletes: [],
@@ -99,6 +98,26 @@ document.addEventListener('DOMContentLoaded', () => {
       const option = document.createElement('option');
       option.textContent = 'Sin datos disponibles';
       option.value = '';
+      el.appendChild(option);
+      return;
+    }
+
+    items.forEach((item) => {
+      const option = document.createElement('option');
+      option.value = item[idKey];
+      option.textContent = `${item[idKey]} - ${item[labelKey] || 'Sin nombre'}`;
+      el.appendChild(option);
+    });
+  };
+
+  const fillMultiSelect = (el, items, idKey, labelKey) => {
+    if (!el) return;
+    el.innerHTML = '';
+    if (!items.length) {
+      const option = document.createElement('option');
+      option.textContent = 'Sin datos disponibles';
+      option.value = '';
+      option.disabled = true;
       el.appendChild(option);
       return;
     }
@@ -309,10 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
       height: document.getElementById('athleteHeight').value ? Number(document.getElementById('athleteHeight').value) : null,
       weight: document.getElementById('athleteWeight').value ? Number(document.getElementById('athleteWeight').value) : null,
       id_status: Number(document.getElementById('athleteStatus').value),
-      id_blood: document.getElementById('athleteBlood').value ? Number(document.getElementById('athleteBlood').value) : null,
-      id_membership_type: Number(document.getElementById('athleteMembershipType').value),
-      membership_start_date: document.getElementById('athleteMembershipStart').value,
-      membership_end_date: document.getElementById('athleteMembershipEnd').value
+      id_blood: document.getElementById('athleteBlood').value ? Number(document.getElementById('athleteBlood').value) : null
     };
 
     await request('/athletes', {
@@ -402,14 +418,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const tbody = document.querySelector('#medicalConditionsTable tbody');
     tbody.innerHTML = '';
     state.medicalConditions.forEach((item) => {
+      const conditionLabels = (item.condition_ids || [])
+        .map((conditionId) => conditionNameById(conditionId))
+        .join(', ');
+      const notesText = (item.conditions || [])
+        .map((entry) => entry.notes)
+        .filter((text) => text && text.trim())
+        .join(' | ');
       const row = document.createElement('tr');
       row.innerHTML = `
-        <td>${item.id_medical_condition}</td>
+        <td>${item.id_athlete}</td>
         <td>${athleteNameById(item.id_athlete)}</td>
-        <td>${conditionNameById(item.id_condition)}</td>
-        <td>${item.notes || ''}</td>
+        <td>${conditionLabels || 'Sin condiciones'}</td>
+        <td>${notesText || ''}</td>
         <td>
-          <button data-medical-condition-delete="${item.id_medical_condition}" class="table-btn danger">Eliminar</button>
+          <button data-medical-condition-athlete-edit="${item.id_athlete}" class="table-btn">Editar registro</button>
+          <button data-medical-condition-athlete-delete="${item.id_athlete}" class="table-btn danger">Eliminar registro</button>
         </td>
       `;
       tbody.appendChild(row);
@@ -418,14 +442,80 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const handleCreateMedicalCondition = async (event) => {
     event.preventDefault();
+    const conditionSelect = document.getElementById('medicalConditionCondition');
+    const selectedConditionIds = Array.from(conditionSelect.selectedOptions)
+      .map((option) => Number(option.value))
+      .filter((value) => Number.isInteger(value));
+
+    if (!selectedConditionIds.length) {
+      throw new Error('Debes seleccionar al menos una condición médica');
+    }
+
     const payload = {
       id_athlete: Number(document.getElementById('medicalConditionAthlete').value),
-      id_condition: Number(document.getElementById('medicalConditionCondition').value),
+      id_conditions: selectedConditionIds,
       notes: document.getElementById('medicalConditionNotes').value.trim() || null
     };
-    await request('/medical-conditions', { method: 'POST', body: JSON.stringify(payload) });
+    const result = await request('/medical-conditions', { method: 'POST', body: JSON.stringify(payload) });
     document.getElementById('createMedicalConditionForm').reset();
-    showMessage('Condición médica asignada.', 'success');
+    const skipped = (result.skipped_condition_ids || []).length;
+    const created = result.created_count ?? selectedConditionIds.length;
+    showMessage(
+      skipped
+        ? `Condiciones asignadas: ${created}. Ya existían ${skipped} y se omitieron.`
+        : `Condiciones asignadas: ${created}.`,
+      'success'
+    );
+    await refreshAll();
+  };
+
+  const openEditMedicalConditionPanel = (idAthlete) => {
+    const record = state.medicalConditions.find((item) => item.id_athlete === idAthlete);
+    if (!record) {
+      throw new Error('Registro de condiciones médicas no encontrado');
+    }
+
+    document.getElementById('editMedicalConditionSection').classList.remove('hidden');
+    document.getElementById('editMedicalConditionAthleteId').value = String(idAthlete);
+    document.getElementById('editMedicalConditionAthleteName').value = athleteNameById(idAthlete);
+
+    const editConditionSelect = document.getElementById('editMedicalConditionCondition');
+    fillMultiSelect(editConditionSelect, state.conditions, 'id_condition', 'name');
+    const selectedIds = new Set(record.condition_ids || []);
+    Array.from(editConditionSelect.options).forEach((option) => {
+      option.selected = selectedIds.has(Number(option.value));
+    });
+
+    const firstNote = (record.conditions || []).find((entry) => entry.notes && entry.notes.trim());
+    document.getElementById('editMedicalConditionNotes').value = firstNote ? firstNote.notes : '';
+  };
+
+  const closeEditMedicalConditionPanel = () => {
+    document.getElementById('editMedicalConditionForm').reset();
+    document.getElementById('editMedicalConditionSection').classList.add('hidden');
+  };
+
+  const handleEditMedicalCondition = async (event) => {
+    event.preventDefault();
+    const idAthlete = Number(document.getElementById('editMedicalConditionAthleteId').value);
+    const selectedConditionIds = Array.from(document.getElementById('editMedicalConditionCondition').selectedOptions)
+      .map((option) => Number(option.value))
+      .filter((value) => Number.isInteger(value));
+
+    if (!selectedConditionIds.length) {
+      throw new Error('Debes seleccionar al menos una condición médica');
+    }
+
+    await request(`/medical-conditions/athlete/${idAthlete}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        id_conditions: selectedConditionIds,
+        notes: document.getElementById('editMedicalConditionNotes').value.trim() || null
+      })
+    });
+
+    showMessage('Registro de condiciones médicas actualizado.', 'success');
+    closeEditMedicalConditionPanel();
     await refreshAll();
   };
 
@@ -439,9 +529,11 @@ document.addEventListener('DOMContentLoaded', () => {
       row.innerHTML = `
         <td>${item.id_medical_evaluation}</td>
         <td>${athleteNameById(item.id_athlete)}</td>
+        <td>${item.evaluation_date || ''}</td>
         <td>${item.evaluator || ''}</td>
         <td>${item.notes || ''}</td>
         <td>
+          <button data-medical-evaluation-edit="${item.id_medical_evaluation}" class="table-btn">Editar</button>
           <button data-medical-evaluation-delete="${item.id_medical_evaluation}" class="table-btn danger">Eliminar</button>
         </td>
       `;
@@ -449,10 +541,30 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
+  const openEditMedicalEvaluationPanel = (idMedicalEvaluation) => {
+    const evaluation = state.medicalEvaluations.find((item) => item.id_medical_evaluation === idMedicalEvaluation);
+    if (!evaluation) {
+      throw new Error('Evaluación médica no encontrada');
+    }
+
+    document.getElementById('editMedicalEvaluationSection').classList.remove('hidden');
+    document.getElementById('editMedicalEvaluationId').value = String(evaluation.id_medical_evaluation);
+    document.getElementById('editMedicalEvaluationAthlete').value = String(evaluation.id_athlete || '');
+    document.getElementById('editMedicalEvaluationDate').value = evaluation.evaluation_date || '';
+    document.getElementById('editMedicalEvaluationEvaluator').value = evaluation.evaluator || '';
+    document.getElementById('editMedicalEvaluationNotes').value = evaluation.notes || '';
+  };
+
+  const closeEditMedicalEvaluationPanel = () => {
+    document.getElementById('editMedicalEvaluationForm').reset();
+    document.getElementById('editMedicalEvaluationSection').classList.add('hidden');
+  };
+
   const handleCreateMedicalEvaluation = async (event) => {
     event.preventDefault();
     const payload = {
       id_athlete: Number(document.getElementById('medicalEvaluationAthlete').value),
+      evaluation_date: document.getElementById('medicalEvaluationDate').value,
       evaluator: document.getElementById('medicalEvaluationEvaluator').value.trim(),
       notes: document.getElementById('medicalEvaluationNotes').value.trim() || null
     };
@@ -462,13 +574,32 @@ document.addEventListener('DOMContentLoaded', () => {
     await refreshAll();
   };
 
+  const handleEditMedicalEvaluation = async (event) => {
+    event.preventDefault();
+    const idMedicalEvaluation = Number(document.getElementById('editMedicalEvaluationId').value);
+    const payload = {
+      id_athlete: Number(document.getElementById('editMedicalEvaluationAthlete').value),
+      evaluation_date: document.getElementById('editMedicalEvaluationDate').value,
+      evaluator: document.getElementById('editMedicalEvaluationEvaluator').value.trim(),
+      notes: document.getElementById('editMedicalEvaluationNotes').value.trim() || null
+    };
+
+    await request(`/medical-evaluations/${idMedicalEvaluation}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    });
+
+    showMessage('Evaluación médica actualizada.', 'success');
+    closeEditMedicalEvaluationPanel();
+    await refreshAll();
+  };
+
   // ---------- Carga general ----------
 
   const refreshAll = async () => {
-    const [me, statuses, membershipTypes, bloodTypes, conditions, athletes, medicalConditions, medicalEvaluations] = await Promise.all([
+    const [me, statuses, bloodTypes, conditions, athletes, medicalConditions, medicalEvaluations] = await Promise.all([
       request('/auth/me'),
       request('/status-athletes'),
-      request('/type-memberships'),
       request('/blood'),
       request('/catalog-conditions'),
       request('/athletes'),
@@ -477,7 +608,6 @@ document.addEventListener('DOMContentLoaded', () => {
     ]);
 
     state.statuses = statuses || [];
-    state.membershipTypes = membershipTypes || [];
     state.bloodTypes = bloodTypes || [];
     state.conditions = conditions || [];
     state.athletes = athletes || [];
@@ -495,11 +625,11 @@ document.addEventListener('DOMContentLoaded', () => {
     fillSelect(document.getElementById('athleteStatus'), state.statuses, 'id_status_athlete', 'description_status_athlete', 'Ingrese estatus');
     fillSelect(document.getElementById('editAthleteStatus'), state.statuses, 'id_status_athlete', 'description_status_athlete', 'Ingrese estatus');
     fillSelect(document.getElementById('athleteBlood'), state.bloodTypes, 'id_blood', 'description_blood', 'Ingrese tipo de sangre');
-    fillSelect(document.getElementById('athleteMembershipType'), state.membershipTypes, 'id_type', 'name', 'Ingrese membresía');
     fillSelect(document.getElementById('editAthleteBlood'), state.bloodTypes, 'id_blood', 'description_blood', 'Ingrese tipo de sangre');
     fillSelect(document.getElementById('medicalConditionAthlete'), state.athletes, 'id_athlete', 'first_name');
-    fillSelect(document.getElementById('medicalConditionCondition'), state.conditions, 'id_condition', 'name');
+    fillMultiSelect(document.getElementById('medicalConditionCondition'), state.conditions, 'id_condition', 'name');
     fillSelect(document.getElementById('medicalEvaluationAthlete'), state.athletes, 'id_athlete', 'first_name');
+    fillSelect(document.getElementById('editMedicalEvaluationAthlete'), state.athletes, 'id_athlete', 'first_name');
 
     renderAthletes();
     renderCatalogConditionsTable();
@@ -661,15 +791,33 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  document.getElementById('editMedicalConditionForm').addEventListener('submit', async (event) => {
+    try {
+      await handleEditMedicalCondition(event);
+    } catch (error) {
+      showMessage(error.message, 'error');
+    }
+  });
+
+  document.getElementById('cancelEditMedicalCondition').addEventListener('click', () => {
+    closeEditMedicalConditionPanel();
+  });
+
   document.getElementById('medicalConditionsTable').addEventListener('click', async (event) => {
-    const deleteId = event.target.getAttribute('data-medical-condition-delete');
-    if (!deleteId) return;
+    const athleteEditId = event.target.getAttribute('data-medical-condition-athlete-edit');
+    const athleteDeleteId = event.target.getAttribute('data-medical-condition-athlete-delete');
 
     try {
-      const accepted = await askConfirm(`¿Eliminar la condición médica ${deleteId}?`);
+      if (athleteEditId) {
+        openEditMedicalConditionPanel(Number(athleteEditId));
+        return;
+      }
+
+      if (!athleteDeleteId) return;
+      const accepted = await askConfirm(`¿Eliminar todo el registro de condiciones médicas del atleta ${athleteDeleteId}?`);
       if (!accepted) return;
-      await request(`/medical-conditions/${deleteId}`, { method: 'DELETE' });
-      showMessage('Condición médica eliminada.', 'success');
+      await request(`/medical-conditions/athlete/${athleteDeleteId}`, { method: 'DELETE' });
+      showMessage('Registro de condiciones médicas eliminado.', 'success');
       await refreshAll();
     } catch (error) {
       showMessage(error.message, 'error');
@@ -684,11 +832,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  document.getElementById('editMedicalEvaluationForm').addEventListener('submit', async (event) => {
+    try {
+      await handleEditMedicalEvaluation(event);
+    } catch (error) {
+      showMessage(error.message, 'error');
+    }
+  });
+
+  document.getElementById('cancelEditMedicalEvaluation').addEventListener('click', () => {
+    closeEditMedicalEvaluationPanel();
+  });
+
   document.getElementById('medicalEvaluationsTable').addEventListener('click', async (event) => {
+    const editId = event.target.getAttribute('data-medical-evaluation-edit');
     const deleteId = event.target.getAttribute('data-medical-evaluation-delete');
-    if (!deleteId) return;
 
     try {
+      if (editId) {
+        openEditMedicalEvaluationPanel(Number(editId));
+        return;
+      }
+
+      if (!deleteId) return;
       const accepted = await askConfirm(`¿Eliminar la evaluación médica ${deleteId}?`);
       if (!accepted) return;
       await request(`/medical-evaluations/${deleteId}`, { method: 'DELETE' });

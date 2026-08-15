@@ -62,6 +62,14 @@ document.addEventListener('DOMContentLoaded', () => {
     return blood ? blood.description_blood : 'Sin dato';
   };
 
+  const dateOnly = (value) => {
+    if (!value) return '';
+    const raw = String(value);
+    if (raw.includes('T')) return raw.split('T')[0];
+    if (raw.includes(' ')) return raw.split(' ')[0];
+    return raw;
+  };
+
   const renderCoaches = () => {
     const query = document.getElementById('coachesSearch').value.trim().toLowerCase();
     const coaches = state.coaches.filter((coach) => {
@@ -72,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
     tbody.innerHTML = '';
     coaches.forEach((coach) => {
       const row = document.createElement('tr');
-      row.innerHTML = `<td>${coach.id_coach}</td><td>${coach.first_name} ${coach.last_name}</td><td>${coach.cedula || ''}</td><td>${coach.email}</td><td>${coach.phone || ''}</td><td>${coach.birthdate || ''}</td><td>${bloodName(coach.id_blood)}</td><td>${statusName(coach.id_status)}</td><td><button type="button" class="table-btn" data-coach-id="${coach.id_coach}">Editar</button></td>`;
+      row.innerHTML = `<td>${coach.id_coach}</td><td>${coach.first_name} ${coach.last_name}</td><td>${coach.cedula || ''}</td><td>${coach.email}</td><td>${coach.phone || ''}</td><td>${dateOnly(coach.birthdate)}</td><td>${bloodName(coach.id_blood)}</td><td>${statusName(coach.id_status)}</td><td><button type="button" class="table-btn" data-coach-id="${coach.id_coach}">Editar</button></td>`;
       tbody.appendChild(row);
     });
   };
@@ -125,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('editCoachCedula').value = coach.cedula || '';
     document.getElementById('editCoachEmail').value = coach.email || '';
     document.getElementById('editCoachPhone').value = coach.phone || '';
-    document.getElementById('editCoachBirthdate').value = coach.birthdate || '';
+    document.getElementById('editCoachBirthdate').value = dateOnly(coach.birthdate);
     document.getElementById('editCoachBlood').value = coach.id_blood ? String(coach.id_blood) : '';
     document.getElementById('editCoachStatus').value = String(coach.id_status);
   });

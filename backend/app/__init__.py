@@ -116,6 +116,7 @@ def _sync_sqlite_columns():
             "reps": "INTEGER",
             "rounds": "INTEGER",
             "time": "VARCHAR(20)",
+            "distance": "VARCHAR(20)",
             "weight": "VARCHAR(20)",
         },
         "strength_exercises": {
@@ -134,12 +135,21 @@ def _sync_sqlite_columns():
             "reps": "INTEGER",
             "rounds": "INTEGER",
             "time": "VARCHAR(20)",
+            "distance": "VARCHAR(20)",
             "weight": "VARCHAR(20)",
         },
         "complementary_exercises": {
             "reps": "INTEGER",
             "rounds": "INTEGER",
             "time": "VARCHAR(20)",
+            "distance": "VARCHAR(20)",
+            "weight": "VARCHAR(20)",
+        },
+        "cooldown_exercises": {
+            "reps": "INTEGER",
+            "rounds": "INTEGER",
+            "time": "VARCHAR(20)",
+            "distance": "VARCHAR(20)",
             "weight": "VARCHAR(20)",
         },
         "discounts": {
@@ -165,6 +175,9 @@ def _sync_sqlite_columns():
             "plan_kind": "VARCHAR(20) NOT NULL DEFAULT 'individual'",
             "max_members": "INTEGER NOT NULL DEFAULT 1",
             "price": "NUMERIC NOT NULL DEFAULT 0",
+        },
+        "medical_evaluations": {
+            "evaluation_date": "DATE",
         },
     }
 

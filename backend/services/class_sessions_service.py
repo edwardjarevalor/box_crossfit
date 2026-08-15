@@ -9,6 +9,7 @@ from backend.models.complementary_exercises import ComplementaryExercise
 from backend.models.schedules import Schedule
 from backend.models.skill_exercises import SkillExercise
 from backend.models.strength_exercises import StrengthExercise
+from backend.models.warmups import Warmup
 from backend.models.warmup_exercises import WarmupExercise
 from backend.models.wod_exercises import WodExercise
 
@@ -69,6 +70,51 @@ class ClassSessionsService:
             )
 
     @staticmethod
+    def _clone_warmup_with_exercises(source_warmup_id):
+        source = Warmup.query.get(source_warmup_id)
+        if not source:
+            raise ValueError("El bloque de Warm-Up seleccionado no existe")
+
+        cloned = Warmup(
+            name=source.name,
+            id_status=source.id_status,
+            description=source.description,
+        )
+        db.session.add(cloned)
+        db.session.flush()
+
+        source_exercises = WarmupExercise.query.filter_by(id_warmup=source_warmup_id).all()
+        for exercise in source_exercises:
+            db.session.add(
+                WarmupExercise(
+                    id_warmup=cloned.id_warmup,
+                    id_exercise=exercise.id_exercise,
+                    prescription=exercise.prescription,
+                    reps=exercise.reps,
+                    rounds=exercise.rounds,
+                    time=exercise.time,
+                    distance=exercise.distance,
+                    weight=exercise.weight,
+                )
+            )
+
+        return cloned.id_warmup
+
+    @staticmethod
+    def _ensure_session_specific_warmup(warmup_id, current_session_id=None):
+        if not warmup_id:
+            return None
+
+        query = ClassSession.query.filter(ClassSession.id_warmup == warmup_id)
+        if current_session_id is not None:
+            query = query.filter(ClassSession.id_class_session != current_session_id)
+
+        if query.first() is not None:
+            return ClassSessionsService._clone_warmup_with_exercises(warmup_id)
+
+        return warmup_id
+
+    @staticmethod
     def create_class_session(data):
         if not data:
             raise ValueError("Se requiere un JSON con datos de la sesión de clase")
@@ -89,6 +135,8 @@ class ClassSessionsService:
         )
         for field in ClassSessionsService.BLOCK_FIELDS:
             setattr(item, field, data.get(field) or None)
+
+        item.id_warmup = ClassSessionsService._ensure_session_specific_warmup(item.id_warmup)
 
         if not ClassSessionsService._has_training_block(item):
             raise ValueError("La sesión debe incluir al menos un bloque de entrenamiento")
@@ -131,6 +179,11 @@ class ClassSessionsService:
             if field in data:
                 item_value = data.get(field)
                 setattr(item, field, item_value or None)
+
+        item.id_warmup = ClassSessionsService._ensure_session_specific_warmup(
+            item.id_warmup,
+            current_session_id=item.id_class_session,
+        )
 
         if not ClassSessionsService._has_training_block(item):
             db.session.rollback()

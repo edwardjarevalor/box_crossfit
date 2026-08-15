@@ -7,6 +7,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const authInfoEl = document.getElementById('bookingAuthInfo');
 
   const showMessage = (text, type = '') => { feedbackEl.className = `message ${type}`.trim(); feedbackEl.textContent = text; };
+  const reservationErrorMessage = (error) => {
+    const raw = (error?.message || '').toLowerCase();
+    if (!raw) return 'No se pudo completar la reservación.';
+    if (raw.includes('no hay cupos disponibles')) {
+      return 'No hay cupos disponibles para este horario.';
+    }
+    if (raw.includes('ya tiene una reservacion en ese mismo horario') || raw.includes('ya tienes una reservacion activa para ese horario')) {
+      return 'El atleta ya tiene una reserva en ese horario para ese día. Solo se permite una reserva por franja horaria diaria.';
+    }
+    if (raw.includes('ya tiene una reservacion para esa clase en ese día') || raw.includes('ya tienes una reservacion activa para esa clase y fecha')) {
+      return 'El atleta ya tiene una reserva en esa clase para ese día. No se permite reservar la misma clase más de una vez.';
+    }
+    if (raw.includes('horario seleccionado no pertenece a la clase')) {
+      return 'El horario elegido no corresponde a la clase seleccionada.';
+    }
+    return error.message;
+  };
   const request = async (path, options = {}) => {
     if (!state.token) throw new Error('No hay token. Inicia sesión primero.');
     const response = await fetch(`${window.location.origin}${path}`, { ...options, headers: { Authorization: `Bearer ${state.token}`, 'Content-Type': 'application/json', ...(options.headers || {}) } });
@@ -88,15 +105,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('reservationClass').addEventListener('change', (event) => fillSchedules('reservationSchedule', event.target.value));
   document.getElementById('editReservationClass').addEventListener('change', (event) => fillSchedules('editReservationSchedule', event.target.value));
-  document.getElementById('createReservationForm').addEventListener('submit', async (event) => { event.preventDefault(); const form = event.currentTarget; try { await request('/reservations', { method: 'POST', body: JSON.stringify(reservationPayload()) }); form.reset(); await refresh(); showMessage('Reserva registrada correctamente.', 'success'); } catch (error) { showMessage(error.message, 'error'); } });
+  document.getElementById('createReservationForm').addEventListener('submit', async (event) => { event.preventDefault(); const form = event.currentTarget; try { await request('/reservations', { method: 'POST', body: JSON.stringify(reservationPayload()) }); form.reset(); await refresh(); showMessage('Reserva registrada correctamente.', 'success'); } catch (error) { showMessage(reservationErrorMessage(error), 'error'); } });
   document.getElementById('createAttendanceForm').addEventListener('submit', async (event) => { event.preventDefault(); const form = event.currentTarget; try { await request('/attendance', { method: 'POST', body: JSON.stringify(attendancePayload()) }); form.reset(); await refresh(); showMessage('Asistencia registrada correctamente.', 'success'); } catch (error) { showMessage(error.message, 'error'); } });
   reservationsTable.addEventListener('click', async (event) => {
     const editId = Number(event.target.getAttribute('data-reservation-edit')); const cancelId = Number(event.target.getAttribute('data-reservation-cancel')); const deleteId = Number(event.target.getAttribute('data-reservation-delete'));
     if (editId) { const item = state.reservations.find((entry) => entry.id_reservation === editId); document.getElementById('editReservationSection').classList.remove('hidden'); document.getElementById('editReservationId').value = editId; document.getElementById('editReservationAthlete').value = item.id_athlete; document.getElementById('editReservationClass').value = item.id_class; fillSchedules('editReservationSchedule', item.id_class); document.getElementById('editReservationSchedule').value = item.id_schedule; document.getElementById('editReservationStatus').value = item.id_status; document.getElementById('editReservationDate').value = item.reservation_date; }
-    if (cancelId && window.confirm('¿Cancelar esta reserva?')) { try { await request(`/reservations/${cancelId}/cancel`, { method: 'PATCH' }); await refresh(); showMessage('Reserva cancelada.', 'success'); } catch (error) { showMessage(error.message, 'error'); } }
+    if (cancelId && window.confirm('¿Cancelar esta reserva?')) { try { await request(`/reservations/${cancelId}/cancel`, { method: 'PATCH' }); await refresh(); showMessage('Reserva cancelada.', 'success'); } catch (error) { showMessage(reservationErrorMessage(error), 'error'); } }
     if (deleteId && window.confirm('¿Eliminar esta reserva?')) { try { await request(`/reservations/${deleteId}`, { method: 'DELETE' }); await refresh(); showMessage('Reserva eliminada.', 'success'); } catch (error) { showMessage(error.message, 'error'); } }
   });
-  document.getElementById('editReservationForm').addEventListener('submit', async (event) => { event.preventDefault(); try { const id = document.getElementById('editReservationId').value; await request(`/reservations/${id}`, { method: 'PUT', body: JSON.stringify(reservationPayload(true)) }); document.getElementById('editReservationSection').classList.add('hidden'); await refresh(); showMessage('Reserva actualizada.', 'success'); } catch (error) { showMessage(error.message, 'error'); } });
+  document.getElementById('editReservationForm').addEventListener('submit', async (event) => { event.preventDefault(); try { const id = document.getElementById('editReservationId').value; await request(`/reservations/${id}`, { method: 'PUT', body: JSON.stringify(reservationPayload(true)) }); document.getElementById('editReservationSection').classList.add('hidden'); await refresh(); showMessage('Reserva actualizada.', 'success'); } catch (error) { showMessage(reservationErrorMessage(error), 'error'); } });
   document.querySelector('#attendanceTable').addEventListener('click', async (event) => {
     const editId = Number(event.target.getAttribute('data-attendance-edit')); const deleteId = Number(event.target.getAttribute('data-attendance-delete'));
     if (editId) { const item = state.attendance.find((entry) => entry.id_attendance === editId); const reservation = state.reservations.find((entry) => entry.id_reservation === item.id_reservation); document.getElementById('editAttendanceSection').classList.remove('hidden'); document.getElementById('editAttendanceId').value = editId; document.getElementById('editAttendanceReservationInfo').textContent = reservation ? `Reserva: ${reservationLabel(reservation)}` : 'Registro histórico sin reserva asociada.'; document.getElementById('editAttendancePresent').value = String(item.attended); document.getElementById('editAttendanceAbsenceNote').value = item.absence_note || ''; }

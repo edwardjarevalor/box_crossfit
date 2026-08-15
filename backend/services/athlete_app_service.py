@@ -259,16 +259,30 @@ class AthleteAppService:
             raise ValueError("No hay una sesión de entrenamiento programada para ese horario y fecha")
 
         cancelled_id = AthleteAppService._reservation_status_id_by_name({"cancelled", "cancelada"})
-        existing = Reservation.query.filter_by(
+        existing_same_class = Reservation.query.filter_by(
             id_athlete=athlete.id_athlete,
             id_class=id_class,
             reservation_date=parsed_date,
         )
         if cancelled_id is not None:
+            existing_same_class = existing_same_class.filter(Reservation.id_status != cancelled_id)
+        if existing_same_class.first():
+            raise ValueError("Ya tienes una reservacion activa para esa clase y fecha")
+
+        existing = (
+            Reservation.query.join(Schedule, Schedule.id_schedule == Reservation.id_schedule)
+            .filter(
+                Reservation.id_athlete == athlete.id_athlete,
+                Reservation.reservation_date == parsed_date,
+                Schedule.start_time == schedule.start_time,
+                Schedule.end_time == schedule.end_time,
+            )
+        )
+        if cancelled_id is not None:
             existing = existing.filter(Reservation.id_status != cancelled_id)
 
         if existing.first():
-            raise ValueError("Ya tienes una reservacion activa para esa clase y fecha")
+            raise ValueError("Ya tienes una reservacion activa para ese horario y fecha")
 
         reserved_id = AthleteAppService._reservation_status_id_by_name({"reserved", "reservada"})
         if reserved_id is None:

@@ -7,11 +7,8 @@ from backend.models.athletes import Athlete
 from backend.models.body_measurements import BodyMeasurement
 from backend.models.medical_conditions import MedicalCondition
 from backend.models.medical_evaluations import MedicalEvaluation
-from backend.models.memberships import Membership
 from backend.models.personal_records import PersonalRecord
 from backend.models.status_athletes import StatusAthlete
-from backend.models.status_memberships import StatusMembership
-from backend.models.type_memberships import TypeMembership
 from backend.services.athlete_status_service import recalculate_statuses_for_box
 from backend.utils.uploads import save_image_upload
 
@@ -56,29 +53,12 @@ class AthletesService:
 
         required_fields = [
             "id_status", "first_name", "last_name", "cedula", "email",
-            "id_membership_type", "membership_start_date", "membership_end_date",
         ]
         missing = [field for field in required_fields if field not in data or data[field] in (None, "")]
         if missing:
             raise ValueError(f"Faltan campos requeridos: {', '.join(missing)}")
 
         payload = AthletesService._normalize_data(data)
-        membership_type_id = payload.pop("id_membership_type")
-        membership_start_date = AthletesService._parse_membership_date(
-            payload.pop("membership_start_date"), "membership_start_date"
-        )
-        membership_end_date = AthletesService._parse_membership_date(
-            payload.pop("membership_end_date"), "membership_end_date"
-        )
-        if membership_end_date < membership_start_date:
-            raise ValueError("membership_end_date debe ser mayor o igual que membership_start_date")
-        if not TypeMembership.query.get(membership_type_id):
-            raise ValueError("El tipo de membresía seleccionado no existe")
-        membership_status = StatusMembership.query.filter(
-            StatusMembership.name.in_(["Activa", "Active", "Activo"])
-        ).order_by(StatusMembership.id_status_membership.asc()).first()
-        if not membership_status:
-            raise ValueError("No existe un estatus activo para la membresía")
         AthletesService._validate_status(payload)
         if Athlete.query.filter_by(cedula=payload["cedula"]).first():
             raise ValueError("Ya existe un atleta registrado con esa cédula")
@@ -88,29 +68,12 @@ class AthletesService:
 
         db.session.add(athlete)
         try:
-            db.session.flush()
-            membership = Membership(
-                id_type=membership_type_id,
-                id_status=membership_status.id_status_membership,
-                id_athlete=athlete.id_athlete,
-                start_date=membership_start_date,
-                end_date=membership_end_date,
-            )
-            membership.members = [athlete]
-            db.session.add(membership)
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
             raise ValueError("No se pudo crear el atleta: valida email único y referencias de catálogos")
 
         return athlete
-
-    @staticmethod
-    def _parse_membership_date(value, field_name):
-        try:
-            return date.fromisoformat(str(value))
-        except (TypeError, ValueError) as error:
-            raise ValueError(f"{field_name} debe tener formato YYYY-MM-DD") from error
 
     @staticmethod
     def get_athlete(id_athlete, actor=None):

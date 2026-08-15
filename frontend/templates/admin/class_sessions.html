@@ -19,20 +19,26 @@
 <section class="content-grid users-roles-grid">
   <article class="panel-card" data-block="warmup">
     <h3>2. Warm-Up</h3>
+    <p class="muted-text">Cada sesión guarda su Warm-Up como un solo registro, y ese registro puede contener múltiples ejercicios.</p>
     <label for="blockSelect_warmup">Bloque de warmup</label>
     <select id="blockSelect_warmup"><option value="">Ninguno</option></select>
     <div class="admin-form">
       <label for="blockNewName_warmup">Nuevo bloque</label>
       <input id="blockNewName_warmup" maxlength="100" placeholder="Nombre del nuevo warmup" />
-      <button type="button" class="btn secondary" data-create-block="warmup">Crear bloque</button>
+      <div class="hero-actions">
+        <button type="button" class="btn secondary" data-create-block="warmup">Crear bloque</button>
+        <button type="button" class="btn secondary" data-edit-block="warmup">Editar bloque</button>
+        <button type="button" class="btn secondary" data-delete-block="warmup">Eliminar bloque</button>
+      </div>
     </div>
-    <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_warmup"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+    <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_warmup"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Distancia</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
     <form class="admin-form" data-exercise-form="warmup">
       <label>Ejercicio</label>
       <select data-exercise-select="warmup" required></select>
       <label>Reps</label><input type="number" min="0" data-field="reps" />
       <label>Rounds</label><input type="number" min="0" data-field="rounds" />
       <label>Tiempo</label><input type="text" maxlength="20" placeholder="ej: 30s" data-field="time" />
+      <label>Distancia</label><input type="text" maxlength="20" placeholder="ej: 400m" data-field="distance" />
       <label>Peso</label><input type="text" maxlength="20" placeholder="ej: 20kg" data-field="weight" />
       <button type="submit" class="btn primary">Agregar ejercicio</button>
     </form>
@@ -45,7 +51,11 @@
     <div class="admin-form">
       <label for="blockNewName_strength">Nuevo bloque</label>
       <input id="blockNewName_strength" maxlength="100" placeholder="Nombre del nuevo bloque de fuerza" />
-      <button type="button" class="btn secondary" data-create-block="strength">Crear bloque</button>
+      <div class="hero-actions">
+        <button type="button" class="btn secondary" data-create-block="strength">Crear bloque</button>
+        <button type="button" class="btn secondary" data-edit-block="strength">Editar bloque</button>
+        <button type="button" class="btn secondary" data-delete-block="strength">Eliminar bloque</button>
+      </div>
     </div>
     <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_strength"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
     <form class="admin-form" data-exercise-form="strength">
@@ -66,7 +76,11 @@
     <div class="admin-form">
       <label for="blockNewName_skill">Nuevo bloque</label>
       <input id="blockNewName_skill" maxlength="100" placeholder="Nombre del nuevo bloque de habilidad" />
-      <button type="button" class="btn secondary" data-create-block="skill">Crear bloque</button>
+      <div class="hero-actions">
+        <button type="button" class="btn secondary" data-create-block="skill">Crear bloque</button>
+        <button type="button" class="btn secondary" data-edit-block="skill">Editar bloque</button>
+        <button type="button" class="btn secondary" data-delete-block="skill">Eliminar bloque</button>
+      </div>
     </div>
     <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_skill"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
     <form class="admin-form" data-exercise-form="skill">
@@ -84,14 +98,19 @@
     <h3>5. WOD</h3>
     <label for="blockSelect_wod">WOD</label>
     <select id="blockSelect_wod"><option value="">Ninguno</option></select>
+    <div class="hero-actions">
+      <button type="button" class="btn secondary" data-edit-block="wod">Editar bloque</button>
+      <button type="button" class="btn secondary" data-delete-block="wod">Eliminar bloque</button>
+    </div>
     <p class="muted-text">Los WODs y sus tipos se crean en <a href="{{ url_for('frontend_admin_training_wods') }}">Entrenamiento y WODs</a>.</p>
-    <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_wod"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+    <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_wod"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Distancia</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
     <form class="admin-form" data-exercise-form="wod">
       <label>Ejercicio</label>
       <select data-exercise-select="wod" required></select>
       <label>Reps</label><input type="number" min="0" data-field="reps" />
       <label>Rounds</label><input type="number" min="0" data-field="rounds" />
       <label>Tiempo</label><input type="text" maxlength="20" placeholder="ej: 20 min" data-field="time" />
+      <label>Distancia</label><input type="text" maxlength="20" placeholder="ej: 800m" data-field="distance" />
       <label>Peso</label><input type="text" maxlength="20" placeholder="ej: 40kg" data-field="weight" />
       <button type="submit" class="btn primary">Agregar ejercicio</button>
     </form>
@@ -104,15 +123,20 @@
     <div class="admin-form">
       <label for="blockNewName_complementary">Nuevo bloque</label>
       <input id="blockNewName_complementary" maxlength="100" placeholder="Nombre del nuevo bloque complementario" />
-      <button type="button" class="btn secondary" data-create-block="complementary">Crear bloque</button>
+      <div class="hero-actions">
+        <button type="button" class="btn secondary" data-create-block="complementary">Crear bloque</button>
+        <button type="button" class="btn secondary" data-edit-block="complementary">Editar bloque</button>
+        <button type="button" class="btn secondary" data-delete-block="complementary">Eliminar bloque</button>
+      </div>
     </div>
-    <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_complementary"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+    <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_complementary"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Distancia</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
     <form class="admin-form" data-exercise-form="complementary">
       <label>Ejercicio</label>
       <select data-exercise-select="complementary" required></select>
       <label>Reps</label><input type="number" min="0" data-field="reps" />
       <label>Rounds</label><input type="number" min="0" data-field="rounds" />
       <label>Tiempo</label><input type="text" maxlength="20" placeholder="ej: 45s" data-field="time" />
+      <label>Distancia</label><input type="text" maxlength="20" placeholder="ej: 200m" data-field="distance" />
       <label>Peso</label><input type="text" maxlength="20" placeholder="ej: 10kg" data-field="weight" />
       <button type="submit" class="btn primary">Agregar ejercicio</button>
     </form>
@@ -125,15 +149,20 @@
     <div class="admin-form">
       <label for="blockNewName_cooldown">Nuevo bloque</label>
       <input id="blockNewName_cooldown" maxlength="100" placeholder="Nombre del nuevo cooldown" />
-      <button type="button" class="btn secondary" data-create-block="cooldown">Crear bloque</button>
+      <div class="hero-actions">
+        <button type="button" class="btn secondary" data-create-block="cooldown">Crear bloque</button>
+        <button type="button" class="btn secondary" data-edit-block="cooldown">Editar bloque</button>
+        <button type="button" class="btn secondary" data-delete-block="cooldown">Eliminar bloque</button>
+      </div>
     </div>
-    <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_cooldown"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+    <div class="table-wrap"><table class="admin-table" id="blockExercisesTable_cooldown"><thead><tr><th>Ejercicio</th><th>Reps</th><th>Rounds</th><th>Tiempo</th><th>Distancia</th><th>Peso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
     <form class="admin-form" data-exercise-form="cooldown">
       <label>Ejercicio</label>
       <select data-exercise-select="cooldown" required></select>
       <label>Reps</label><input type="number" min="0" data-field="reps" />
       <label>Rounds</label><input type="number" min="0" data-field="rounds" />
       <label>Tiempo</label><input type="text" maxlength="20" placeholder="ej: 2 min" data-field="time" />
+      <label>Distancia</label><input type="text" maxlength="20" placeholder="ej: 100m" data-field="distance" />
       <label>Peso</label><input type="text" maxlength="20" placeholder="opcional" data-field="weight" />
       <button type="submit" class="btn primary">Agregar ejercicio</button>
     </form>
