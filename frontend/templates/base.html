@@ -8,7 +8,7 @@
   </head>
   <body>
     <div class="app-shell">
-      <aside class="sidebar">
+      <aside class="sidebar" id="appSidebar" aria-label="Navegacion principal">
         <div class="brand-block">
           <div class="brand-mark">BX</div>
           <div>
@@ -79,7 +79,22 @@
         </div>
       </aside>
 
+      <div id="navOverlay" class="nav-overlay" aria-hidden="true"></div>
+
       <main class="main-panel">
+        <div class="mobile-topbar">
+          <button
+            id="mobileNavToggle"
+            type="button"
+            class="mobile-nav-toggle"
+            aria-controls="appSidebar"
+            aria-expanded="false"
+            aria-label="Abrir menu de navegacion"
+          >
+            Menu
+          </button>
+          <span class="mobile-topbar-title">Box Crossfit</span>
+        </div>
         {% block content %}{% endblock %}
       </main>
     </div>

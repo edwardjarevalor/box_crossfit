@@ -54,10 +54,11 @@ def _first_or_create(model, defaults=None, **filters):
 
 
 def _seed_root_user(root_role):
-    """Crea el usuario root inicial solo si no existe ninguno y hay password configurado por entorno."""
-    if User.query.filter_by(id_role=root_role.id_role).first():
-        return False
+    """Crea o sincroniza el usuario root usando variables de entorno.
 
+    Si el usuario configurado ya existe, actualiza su password/rol.
+    Si no existe, reutiliza el primer usuario con rol root o crea uno nuevo.
+    """
     password = current_app.config.get("ROOT_BOOTSTRAP_PASSWORD")
     if not password:
         return False
@@ -65,15 +66,51 @@ def _seed_root_user(root_role):
     username = current_app.config.get("ROOT_BOOTSTRAP_USERNAME", "root")
     email = current_app.config.get("ROOT_BOOTSTRAP_EMAIL", "root@boxcrossfit.local")
 
-    root_user = User(
-        username=username,
-        email=email,
-        password=generate_password_hash(password),
-        id_role=root_role.id_role,
-        id_box=None,
-    )
-    db.session.add(root_user)
-    return True
+    root_user = User.query.filter_by(username=username).first()
+    if not root_user:
+        root_user = User.query.filter_by(id_role=root_role.id_role).order_by(User.id_user.asc()).first()
+
+    if not root_user:
+        root_user = User(
+            username=username,
+            email=email,
+            password=generate_password_hash(password),
+            id_role=root_role.id_role,
+            id_box=None,
+        )
+        db.session.add(root_user)
+        return True
+
+    changed = False
+    if root_user.username != username:
+        root_user.username = username
+        changed = True
+
+    # Solo actualiza email si no choca con otro usuario.
+    email_owner = User.query.filter_by(email=email).first()
+    if email_owner is None or email_owner.id_user == root_user.id_user:
+        if root_user.email != email:
+            root_user.email = email
+            changed = True
+
+    new_password_hash = generate_password_hash(password)
+    if root_user.password != new_password_hash:
+        root_user.password = new_password_hash
+        changed = True
+
+    if root_user.id_role != root_role.id_role:
+        root_user.id_role = root_role.id_role
+        changed = True
+
+    if root_user.id_box is not None:
+        root_user.id_box = None
+        changed = True
+
+    if root_user.is_active is False:
+        root_user.is_active = True
+        changed = True
+
+    return changed
 
 
 def _normalize_role_names():

@@ -10,6 +10,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const message = document.getElementById('message');
   const requiredViewEl = document.getElementById('requiredView');
   const logoutBtn = document.getElementById('logoutBtn');
+  const mobileNavToggle = document.getElementById('mobileNavToggle');
+  const navOverlay = document.getElementById('navOverlay');
+  const appSidebar = document.getElementById('appSidebar');
 
   const setMessage = (text, type = '') => {
     if (!message) return;
@@ -44,6 +47,81 @@ document.addEventListener('DOMContentLoaded', async () => {
     const encoded = encodeURIComponent(errorText || 'Debes iniciar sesion para continuar');
     window.location.href = `/frontend?error=${encoded}`;
   };
+
+  const setupMobileNav = () => {
+    if (!mobileNavToggle || !navOverlay || !appSidebar) {
+      return;
+    }
+
+    const closeMobileNav = () => {
+      document.body.classList.remove('nav-open');
+      mobileNavToggle.setAttribute('aria-expanded', 'false');
+    };
+
+    const openMobileNav = () => {
+      document.body.classList.add('nav-open');
+      mobileNavToggle.setAttribute('aria-expanded', 'true');
+    };
+
+    mobileNavToggle.addEventListener('click', () => {
+      if (document.body.classList.contains('nav-open')) {
+        closeMobileNav();
+        return;
+      }
+      openMobileNav();
+    });
+
+    navOverlay.addEventListener('click', closeMobileNav);
+
+    appSidebar.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (window.matchMedia('(max-width: 900px)').matches) {
+          closeMobileNav();
+        }
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      if (!window.matchMedia('(max-width: 900px)').matches) {
+        closeMobileNav();
+      }
+    });
+  };
+
+  const applyResponsiveTableLabels = (table) => {
+    const headers = Array.from(table.querySelectorAll('thead th')).map((th, index) => {
+      const sortBtn = th.querySelector('.sort-btn');
+      const text = (sortBtn ? sortBtn.textContent : th.textContent || '').trim();
+      return text || `Columna ${index + 1}`;
+    });
+
+    table.querySelectorAll('tbody tr').forEach((row) => {
+      Array.from(row.children).forEach((cell, index) => {
+        if (cell.tagName !== 'TD') {
+          return;
+        }
+        cell.setAttribute('data-label', headers[index] || `Columna ${index + 1}`);
+      });
+    });
+  };
+
+  const setupResponsiveTables = () => {
+    const tables = document.querySelectorAll('.admin-table');
+    tables.forEach((table) => {
+      applyResponsiveTableLabels(table);
+
+      const tbody = table.querySelector('tbody');
+      if (!tbody) {
+        return;
+      }
+
+      const observer = new MutationObserver(() => applyResponsiveTableLabels(table));
+      observer.observe(tbody, { childList: true, subtree: true });
+    });
+  };
+
+  setupMobileNav();
+  setupResponsiveTables();
 
   const checkRoleGuard = async () => {
     if (!requiredViewEl) {
