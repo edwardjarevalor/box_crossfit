@@ -1,5 +1,7 @@
 import importlib
+import os
 import pkgutil
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -405,6 +407,47 @@ def _register_blueprints(app):
 
 
 def _normalize_database_uri(app):
+    def _is_writable_dir(path: Path) -> bool:
+        try:
+            path.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=str(path), prefix=".rwtest_", delete=True):
+                pass
+            return True
+        except OSError:
+            return False
+
+    def _pick_sqlite_root() -> Path:
+        env_dir = (os.getenv("SQLITE_DB_DIR") or "").strip().strip('"').strip("'")
+        candidates = []
+        if env_dir:
+            candidates.append(Path(env_dir))
+
+        # En Railway, /data suele ser el volumen persistente.
+        candidates.append(Path("/data"))
+        candidates.append(Path(app.instance_path))
+        candidates.append(Path("/tmp"))
+
+        for candidate in candidates:
+            if _is_writable_dir(candidate):
+                return candidate
+
+        return Path("/tmp")
+
+    def _bootstrap_sqlite_if_missing(target_db: Path):
+        if target_db.exists():
+            return
+
+        legacy_dir = Path(app.instance_path)
+        legacy_candidates = [legacy_dir / target_db.name]
+        legacy_candidates.extend(sorted(legacy_dir.glob(f"{target_db.name}.bak_*"), reverse=True))
+        legacy_candidates.append(Path("/tmp") / target_db.name)
+
+        for source in legacy_candidates:
+            if source.exists() and source.is_file():
+                shutil.copy2(source, target_db)
+                app.logger.info("SQLite bootstrap: copiado %s -> %s", source.as_posix(), target_db.as_posix())
+                return
+
     uri = str(app.config.get("SQLALCHEMY_DATABASE_URI") or "").strip().strip('"').strip("'")
     if not uri:
         return
@@ -415,16 +458,15 @@ def _normalize_database_uri(app):
     if uri.startswith("sqlite:///"):
         sqlite_target = uri[len("sqlite:///"):]
         if sqlite_target and sqlite_target != ":memory:":
-            db_path = Path(sqlite_target) if sqlite_target.startswith("/") else Path(app.instance_path) / sqlite_target
-            try:
-                db_path.parent.mkdir(parents=True, exist_ok=True)
-                # Verifica permiso real de escritura en la carpeta destino.
-                with tempfile.NamedTemporaryFile(dir=str(db_path.parent), prefix=".rwtest_", delete=True):
-                    pass
-            except OSError:
-                fallback = Path("/tmp") / db_path.name
-                fallback.parent.mkdir(parents=True, exist_ok=True)
-                db_path = fallback
+            if sqlite_target.startswith("/"):
+                db_path = Path(sqlite_target)
+                if not _is_writable_dir(db_path.parent):
+                    db_path = Path("/tmp") / db_path.name
+            else:
+                db_path = _pick_sqlite_root() / sqlite_target
+
+            db_path.parent.mkdir(parents=True, exist_ok=True)
+            _bootstrap_sqlite_if_missing(db_path)
             uri = f"sqlite:///{db_path.as_posix()}"
 
     app.config["SQLALCHEMY_DATABASE_URI"] = uri
